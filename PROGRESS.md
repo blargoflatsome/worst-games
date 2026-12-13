@@ -32,6 +32,11 @@ Current state only. Update at the end of every session.
 - **Next:** the user plays it and tunes the grips; the open questions (SPEC §13), including how long "the same
   moment" is.
 
+## Genghis Pong
+- **Spec drafted** on branch `genghis-pong-spec` ([SPEC](genghis-pong/docs/SPEC.md)), with the user's photos of
+  the real game. Nothing built yet. **Next:** the user answers the open questions (SPEC §13) and OKs the spec;
+  then build the basic game from Baby Toss's code.
+
 ## Not yet done to the standards
 - Setup screen labels are still in the markup (fine by §4); the script's messages are in `MSG`.
 - No automated tests.
