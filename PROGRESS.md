@@ -55,6 +55,12 @@ Current state only. Update at the end of every session.
   climb out of a trapdoor at the back of its top. Each round picks calm, light or strong wind from a random
   direction, and rain about 1 round in 4 (never on Easy): the wind pushes flying corpses, rain makes them need
   about 10% more power; a wind arrow on the left, flags and smoke blow with it, rain falls (SPEC §6).
+- **Trapdoor in the pit, a village you can hit** (2026-12-12, same branch, not merged): the near tower's trapdoor is
+  in the floor of its pit; nobles climb up out of it among the corpses, then onto the battlements. Corpses hit the
+  houses and the church. A tavern (front left) has four windows that shatter so a corpse goes through, and five
+  drinkers round three tables who cheer with raised mugs when someone scores, fall when hit, and whose tables tip
+  over; a blacksmith (front right) with a forge, anvil and barrel that all collide. Cobblestones cover the ground
+  behind the wall. None of it scores; it is all put back each turn (SPEC §4).
 - **Next:** the user plays it and tunes the feel (SPEC §13), including how floppy the corpses are and the camera and
   nobles' timing; then flavour (calls, taglines, winner lines, skulls on the wall) in the user's words.
 - Noticed, not fixed: the HUD's name pill wraps a short name at 360 px; before the first launch the hint covers

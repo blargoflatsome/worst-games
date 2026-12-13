@@ -127,7 +127,7 @@ dialog h2{margin:0 0 8px;font-size:26px;line-height:1.15;overflow-wrap:anywhere;
 </style>
 </head>
 <body>
-<canvas id="scene" aria-label="A siege on a green meadow: a Mongol camp and a catapult, a castle wall with spikes, three towers behind it and smoke beyond. Pull down and let go to launch a corpse." role="img"></canvas>
+<canvas id="scene" aria-label="A siege on a green meadow: a Mongol camp and a catapult, a castle wall with spikes, three towers behind it, a village on cobbled streets with a tavern and a blacksmith, and smoke beyond. Pull down and let go to launch a corpse." role="img"></canvas>
 <div id="say" class="sr" aria-live="polite"></div>
 
 <div id="hud" hidden>
@@ -255,7 +255,7 @@ const groundGeo=new THREE.PlaneGeometry(600,600,150,150);
 {const p=groundGeo.attributes.position,col=[];for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),n=.5+.2*Math.sin(x*.09+y*.05)+.15*Math.sin(x*.023-y*.031+1.3)+.1*Math.sin(x*.21+y*.17);const v=.82+.32*n;col.push(v*(1.02-.1*n),v,v*.85)}groundGeo.setAttribute('color',new THREE.Float32BufferAttribute(col,3))}
 const groundMesh=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({map:meadowTex,roughness:1,vertexColors:true}));groundMesh.rotation.x=-Math.PI/2;groundMesh.receiveShadow=true;groundMesh.renderOrder=-2;scene.add(groundMesh);
 // a trampled track up to the wall
-const dirt=new THREE.Mesh(new THREE.PlaneGeometry(5,28),std('#7d6a43',{roughness:1,transparent:true,opacity:.35,depthWrite:false}));dirt.rotation.x=-Math.PI/2;dirt.position.set(0,.01,-9);dirt.receiveShadow=true;dirt.renderOrder=-2;scene.add(dirt);
+const dirt=new THREE.Mesh(new THREE.PlaneGeometry(5,20),std('#7d6a43',{roughness:1,transparent:true,opacity:.35,depthWrite:false}));dirt.rotation.x=-Math.PI/2;dirt.position.set(0,.01,-5);dirt.receiveShadow=true;dirt.renderOrder=-2;scene.add(dirt);
 // far hills and mountains
 [[-140,-260,90,26,'#6f9a48'],[60,-280,120,30,'#76a04e'],[200,-240,80,20,'#6a9445'],[-260,-200,90,24,'#73984a']].forEach(([x,z,r,h,c])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),std(c,{roughness:1}));m.scale.set(r,h,r*.6);m.position.set(x,0,z);scene.add(m)});
 [[-60,-380,70,80],[40,-400,90,110],[150,-370,60,70],[-180,-360,60,64]].forEach(([x,z,r,h])=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),std('#8a93b8',{roughness:1,flatShading:true}));m.position.set(x,h/2-4,z);scene.add(m)});
@@ -318,18 +318,17 @@ function buildTower(T,i){
   // a red banner on each tower
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.2,6),std('#3b2a1a'));pole.position.set(-TOWER.rOut+.25,TOWER.h+1.6,-.3);g.add(pole);
   const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.8,6,1),std('#c41e24',{side:THREE.DoubleSide,roughness:.9}));flag.position.set(-TOWER.rOut+.25+.66,TOWER.h+2.75,-.3);g.add(flag);flag.wave=1;flags.push(flag);
-  // the nobles' door (SPEC §4): near tower, a wooden trapdoor in the battlements at the back of the top, its lid
-  // standing open towards the catapult; back towers, a door at the foot facing out to the side. Neither touches
-  // the physics.
+  // the nobles' door (SPEC §4): near tower, a wooden trapdoor in the floor of the pit, at the back, its lid standing
+  // open against the pit wall; back towers, a door at the foot facing out to the side. Neither touches the physics.
   const put=(m,x,y,z)=>{m.position.set(x,y,z);return m}; // (at() is defined further down)
   const doorMat=std('#4a2c18',{roughness:.9}),ironM=std('#2c2c30',{metalness:.6,roughness:.5});
   if(i===0){
-    const a=Math.PI*7/8,ring=(TOWER.rIn+TOWER.rOut)/2,x=Math.sin(a)*ring,z=Math.cos(a)*ring; // between two merlons
-    const hatch=new THREE.Group();hatch.position.set(x,TOWER.h,z);hatch.rotation.y=a;g.add(hatch);
-    hatch.add(put(new THREE.Mesh(new THREE.BoxGeometry(.5,.03,.48),std('#120c08')),0,.01,0)); // the dark opening
-    const lid=new THREE.Group();lid.position.set(0,.02,.24);lid.rotation.x=.3;hatch.add(lid); // the lid, open, hinged at the outer edge
-    const board=put(new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.05),doorMat),0,.25,0);board.castShadow=true;lid.add(board);
-    for(const y of [.12,.38])lid.add(put(new THREE.Mesh(new THREE.BoxGeometry(.52,.05,.07),ironM),0,y,-.01));
+    const a=Math.PI*7/8,hr=TOWER.rIn-.4,x=Math.sin(a)*hr,z=Math.cos(a)*hr; // under the gap between two merlons
+    const hatch=new THREE.Group();hatch.position.set(x,floorY+.012,z);hatch.rotation.y=a;g.add(hatch);
+    hatch.add(put(new THREE.Mesh(new THREE.BoxGeometry(.6,.02,.55),std('#0c0806')),0,0,0)); // the dark opening
+    const lid=new THREE.Group();lid.position.set(0,.01,.28);lid.rotation.x=.12;hatch.add(lid); // the lid, hinged at the outer edge, leaning on the wall
+    const board=put(new THREE.Mesh(new THREE.BoxGeometry(.6,.55,.05),doorMat),0,.275,-.03);board.castShadow=true;lid.add(board);
+    for(const y of [.12,.42])lid.add(put(new THREE.Mesh(new THREE.BoxGeometry(.62,.05,.07),ironM),0,y,-.06));
     T.door={top:true,a,x,z};
   }else{
     const a=Math.sign(T.x)*Math.PI*.4,r=TOWER.rOut*1.05,dg=new THREE.Group();dg.position.set(Math.sin(a)*r,0,Math.cos(a)*r);dg.rotation.y=a;g.add(dg);
@@ -371,7 +370,7 @@ function setArm(a){arm.angle=a;armG.rotation.x=-a} // armG's +z is the arm; rota
    smoke rising from behind the castle. None of it touches the physics. Counts and places are Claude's call. */
 const clearOf=(x,z,pad)=>!TOWERS.some(T=>(x-T.x)**2+(z-T.z)**2<(TOWER.rOut+pad)**2)&&Math.abs(z-WALL.z)>WALL.thick/2+pad&&!(Math.abs(x)<1.6+pad&&Math.abs(z)<2.4+pad);
 // swaying blades, drawn first and without depth so everything else sits on top of them (as Baby Toss)
-const GRASS={areas:[{n:60000,x:[-30,30],z:[-15,8]},{n:26000,x:[-30,30],z:[-40,-17]}],h:[.22,.5],w:.09};
+const GRASS={areas:[{n:60000,x:[-30,30],z:[-15,8]}],h:[.22,.5],w:.09};
 const grassMesh=(()=>{
   const geo=new THREE.BufferGeometry(),P=[],C=[],I=[],SEG=2;
   for(let j=0;j<=SEG;j++){const t=j/SEG,w=GRASS.w*(1-t*.85),bend=t*t*.12;P.push(-w/2,t,bend,w/2,t,bend);const c=.5+.5*t;C.push(c,c,c,c,c,c);if(j<SEG){const k=j*2;I.push(k,k+1,k+2,k+1,k+3,k+2)}}
@@ -390,8 +389,8 @@ const flowers=(()=>{
   const N=1800,stemG=new THREE.CylinderGeometry(.012,.012,1,4).translate(0,.5,0),headG=new THREE.SphereGeometry(1,8,6);
   const stems=new THREE.InstancedMesh(stemG,std('#3f7a26'),N),heads=new THREE.InstancedMesh(headG,std('#ffffff',{roughness:.6}),N);
   const COLS=['#fffaf0','#ffe23a','#f2c230','#b07ae8','#e8475a','#ffffff','#7fa8ff'],o=new THREE.Object3D(),col=new THREE.Color();
-  const patches=[...Array(40)].map(()=>[rand(-30,30),rand(-40,8),pick(COLS)]);let n=0;
-  while(n<N){const [px,pz,c]=pick(patches),x=px+rand(-2.5,2.5),z=pz+rand(-2.5,2.5);if(!clearOf(x,z,.2)||Math.abs(x)<2.5&&z<-2&&z>-15)continue;
+  const patches=[...Array(32)].map(()=>[rand(-30,30),rand(-13,8),pick(COLS)]);let n=0;
+  while(n<N){const [px,pz,c]=pick(patches),x=px+rand(-2.5,2.5),z=pz+rand(-2.5,2.5);if(!clearOf(x,z,.2)||z<WALL.z+1.2||Math.abs(x)<2.5&&z<-2&&z>-15)continue;
     const h=rand(.25,.5);o.position.set(x,0,z);o.rotation.set(rand(-.15,.15),0,rand(-.15,.15));o.scale.set(1,h,1);o.updateMatrix();stems.setMatrixAt(n,o.matrix);
     o.position.set(x+o.rotation.z*-h,h,z+o.rotation.x*h);o.rotation.set(0,0,0);const r=rand(.045,.075);o.scale.set(r,r*.6,r);o.updateMatrix();heads.setMatrixAt(n,o.matrix);heads.setColorAt(n,col.set(Math.random()<.85?c:pick(COLS)).convertSRGBToLinear());n++}
   scene.add(stems,heads);return [stems,heads];
@@ -400,6 +399,12 @@ const flowers=(()=>{
    duller colours than the towers so the towers stay the clear targets. Kept clear of the towers, the open ground
    between them where shots land, and the back towers' doors and the nobles' ground. Scenery only (no physics).
    Places, sizes and colours are Claude's calls. */
+// the tavern and the blacksmith at the front of the village (SPEC §4), each with its own ground; built further down
+const TAV={x:-14,z:-36,w:7.5,d:5.5,h:4.2,roof:2.6,r:7.5},SMITH={x:14,z:-36,w:6,d:4.6,h:3.4,roof:2.2,r:7};
+// a unit roof: a triangular prism with its ridge along x, as points and outward faces for cannon
+const PRISM=[[-.5,0,.5],[.5,0,.5],[.5,0,-.5],[-.5,0,-.5],[.5,1,0],[-.5,1,0]],PRISM_F=[[0,3,2,1],[0,1,4,5],[2,3,5,4],[1,2,4],[3,0,5]];
+const prismShape=(w,h,d)=>new CANNON.ConvexPolyhedron(PRISM.map(([x,y,z])=>new CANNON.Vec3(x*w,y*h,z*d)),PRISM_F);
+const yq=a=>{const q=new CANNON.Quaternion();q.setFromAxisAngle(new CANNON.Vec3(0,1,0),a);return q};
 const CITY=(()=>{
   const H=[],CH={x:-22,z:-64,r:9}; // the church takes its own ground
   const keep=(x,z,r)=>{
@@ -407,6 +412,7 @@ const CITY=(()=>{
     if(TOWERS.some(T=>!T.door.top&&Math.hypot(x-T.x-Math.sin(T.door.a)*4,z-T.z-Math.cos(T.door.a)*4)<6+r))return false;
     if(z>WALL.z-WALL.thick/2-1.2-r)return false;
     if(Math.abs(x)<16&&z>-42+r||Math.abs(x)<26&&z>-38+r)return false; // the open ground around the towers
+    if([TAV,SMITH].some(B=>Math.hypot(x-B.x,z-B.z)<B.r+r))return false;
     return Math.hypot(x-CH.x,z-CH.z)>CH.r+r};
   for(let k=0,tries=0;H.length<105&&tries<9000;tries++){
     const a=rand(3,5),b=rand(2.6,4),x=rand(-58,58),z=rand(-18,-80),r=Math.hypot(a,b)/2;
@@ -431,6 +437,13 @@ const CITY=(()=>{
     if(Math.random()<.45){const s=rand(-.3,.3)*h.w,c=Math.cos(h.rot),sn=Math.sin(h.rot);o.position.set(h.x+c*s+sn*h.d*.2,h.body+h.roof*.4,h.z-sn*s+c*h.d*.2);o.scale.set(1,1,1);o.updateMatrix();chim.setMatrixAt(nc++,o.matrix)}});
   chim.count=nc;
   [walls,roofs,chim].forEach(m=>{m.castShadow=m.receiveShadow=true;scene.add(m)});
+  // corpses hit the houses (SPEC §4): each is a box with a sloped roof, grouped into one still body per patch of ground
+  const cells={};
+  H.forEach(h=>{const k=Math.floor(h.x/20)+','+Math.floor(h.z/20);let b=cells[k];if(!b){b=cells[k]=new CANNON.Body({mass:0,material:M.stone});b.position.set(Math.floor(h.x/20)*20+10,0,Math.floor(h.z/20)*20+10)}
+    const q=yq(h.rot),dx=h.x-b.position.x,dz=h.z-b.position.z;
+    b.addShape(new CANNON.Box(new CANNON.Vec3(h.w/2,h.body/2,h.d/2)),new CANNON.Vec3(dx,h.body/2,dz),q);
+    b.addShape(prismShape(h.w+.5,h.roof,h.d+.6),new CANNON.Vec3(dx,h.body,dz),q)});
+  Object.values(cells).forEach(stoneBody);
   // the church: a nave with a steep roof and a bell tower with a slate spire, facing the castle
   const ch=new THREE.Group();ch.position.set(CH.x,0,CH.z);scene.add(ch);
   const stoneC=std('#a39a8a',{roughness:1}),slate=std('#4a4c55',{roughness:.8});
@@ -440,9 +453,21 @@ const CITY=(()=>{
   box(3.2,8,3.2,0,4,6.4,stoneC);
   const spire=new THREE.Mesh(new THREE.ConeGeometry(2.1,5.5,4),slate);spire.rotation.y=Math.PI/4;spire.position.set(0,10.75,6.4);spire.castShadow=true;ch.add(spire);
   box(.9,1.4,.1,0,6.2,8.01,std('#2a2420'));
-  // the town's packed earth under the houses
-  const earth=new THREE.Mesh(new THREE.PlaneGeometry(130,50),std('#7a6e52',{roughness:1,transparent:true,opacity:.45,depthWrite:false}));earth.rotation.x=-Math.PI/2;earth.position.set(0,.012,-61);earth.renderOrder=-2;earth.receiveShadow=true;scene.add(earth);
-  return {has:(x,z)=>H.some(h=>Math.hypot(h.x-x,h.z-z)<h.r+1)||Math.hypot(x-CH.x,z-CH.z)<CH.r+1};
+  const cb=new CANNON.Body({mass:0,material:M.stone});cb.position.set(CH.x,0,CH.z);
+  cb.addShape(new CANNON.Box(new CANNON.Vec3(3,2.75,6)),new CANNON.Vec3(0,2.75,-1));cb.addShape(prismShape(12.4,3.6,6.6),new CANNON.Vec3(0,5.5,-1),yq(Math.PI/2));
+  cb.addShape(new CANNON.Box(new CANNON.Vec3(1.6,4,1.6)),new CANNON.Vec3(0,4,6.4));stoneBody(cb);
+  // cobblestone streets over all the ground behind the wall, round the towers and the buildings (SPEC §4)
+  const cob=tex(512,512,(g,w,h)=>{g.fillStyle='#38332e';g.fillRect(0,0,w,h);const rows=14,rh=h/rows;
+    for(let r=0;r<rows;r++)for(let x=-rand(0,30);x<w;){const sw=rand(26,44),cx=x+sw/2,cy=(r+.5)*rh+rand(-1.5,1.5),l=rand(36,60),col=`hsl(${rand(22,48)},${rand(4,14)}%,${l}%)`;
+      for(const ox of [-w,0,w]){g.fillStyle=col;g.beginPath();g.ellipse(cx+ox,cy,sw/2-2,rh/2-2,rand(-.1,.1),0,7);g.fill();
+        g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.ellipse(cx+ox-2,cy-3,sw/2-7,rh/2-8,0,0,7);g.fill()}
+      x+=sw}
+    speckle(g,w,h,2500,['rgba(0,0,0,.15)','rgba(255,255,255,.07)','rgba(60,80,30,.18)'],2)},[60,37]);
+  const cg=new THREE.PlaneGeometry(120,76,60,38);
+  {const p=cg.attributes.position,col=[];for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),n=.5+.25*Math.sin(x*.13+y*.07)+.15*Math.sin(x*.031-y*.043+2)+.1*Math.sin(x*.37+y*.29);const v=.8+.3*n;col.push(v,v*.98,v*.93)}cg.setAttribute('color',new THREE.Float32BufferAttribute(col,3))}
+  const cobbles=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({map:cob,roughness:.95,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+  cobbles.rotation.x=-Math.PI/2;cobbles.position.set(0,.004,WALL.z-WALL.thick/2-38+.05);cobbles.receiveShadow=true;cobbles.renderOrder=-2;scene.add(cobbles);
+  return {has:(x,z)=>H.some(h=>Math.hypot(h.x-x,h.z-z)<h.r+1)||[TAV,SMITH].some(B=>Math.hypot(x-B.x,z-B.z)<B.r)||Math.hypot(x-CH.x,z-CH.z)<CH.r+1};
 })();
 // trees and bushes: round leafy blobs on trunks, all in two instanced meshes
 {
@@ -456,7 +481,7 @@ const CITY=(()=>{
   for(let k=0;k<26;k++){const s=Math.random()<.5?-1:1;bushes.push([s*rand(11,40),WALL.z+rand(1.6,3),rand(.7,1.3)])}
   for(let k=0;k<22;k++){const s=Math.random()<.5?-1:1;bushes.push([s*rand(17,24),rand(-40,-4),rand(.8,1.5)])}
   const blobs=[];trees.forEach(([x,z,h])=>{const r=h*.32;blobs.push([x,h*.62,z,r*1.1],[x+rand(-.5,.5)*r,h*.82,z+rand(-.5,.5)*r,r*.85],[x+rand(-.7,.7)*r,h*.55,z+rand(-.7,.7)*r,r*.8])});
-  bushes.filter(([x,z])=>!CITY.has(x,z)).forEach(([x,z,s])=>{blobs.push([x,s*.45,z,s*.8],[x+rand(-.6,.6)*s,s*.4,z+rand(-.4,.4)*s,s*.6])});
+  bushes.filter(([x,z])=>z>WALL.z+1&&!CITY.has(x,z)).forEach(([x,z,s])=>{blobs.push([x,s*.45,z,s*.8],[x+rand(-.6,.6)*s,s*.4,z+rand(-.4,.4)*s,s*.6])});
   const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.2,.32,1,7).translate(0,.5,0),std('#5b3f26'),trees.length);
   const leaf=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),std('#ffffff',{flatShading:true,roughness:.9}),blobs.length);
   const o=new THREE.Object3D(),col=new THREE.Color();
@@ -496,7 +521,9 @@ const SMOKE=[ // behind the castle: thick dark columns; the campfire: a thin pal
  {x:-15,z:-56,col:'#3d3936',n:22,life:10,rise:2.4,size:[4,15],op:.85},
  {x:5,z:-64,col:'#4a4542',n:22,life:10,rise:2.2,size:[4,14],op:.8},
  {x:23,z:-50,col:'#353130',n:18,life:9,rise:2.6,size:[3,12],op:.8},
- {x:FIRE.x,z:FIRE.z,col:'#c9c3bb',n:16,life:4.5,rise:1.6,size:[.5,3.2],op:.6,y:.8}
+ {x:FIRE.x,z:FIRE.z,col:'#c9c3bb',n:16,life:4.5,rise:1.6,size:[.5,3.2],op:.6,y:.8},
+ {x:SMITH.x+SMITH.w/2-1,z:SMITH.z-.5,col:'#55504c',n:12,life:5,rise:1.5,size:[.5,3.5],op:.7,y:SMITH.h+SMITH.roof*.6+.8}, // the blacksmith's chimney
+ {x:TAV.x+TAV.w/2-1.2,z:TAV.z-.6,col:'#bdb6ad',n:10,life:5,rise:1.3,size:[.4,2.8],op:.5,y:TAV.h+TAV.roof*.55+.6} // the tavern's
 ];
 const windNow={x:1.1,z:0}; // the smoke's drift, easing towards the weather's wind
 SMOKE.forEach(E=>{E.puffs=[...Array(E.n)].map((_,k)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,color:lin(E.col),transparent:true,depthWrite:false}));s.age=k/E.n*E.life;s.rot=rand(0,6.3);scene.add(s);return s})});
@@ -620,7 +647,7 @@ function corpseVisual(look){
   const gold=look.noble?std('#d8a821',{metalness:.8,roughness:.35}):null;if(gold)v.mats.push(gold);
   const C=parts[1];C.add(at(mk(geo.sph,tunic,.23,.27,.16),0,0,0));C.add(at(mk(geo.cyl,gold||std('#3a2a1a'),.2,.05,.15),0,-.22,0));
   if(look.noble){const ch=new THREE.Mesh(new THREE.TorusGeometry(.13,.012,6,20),gold);ch.position.set(0,.13,.09);ch.rotation.x=-1.2;ch.castShadow=true;C.add(ch);C.add(at(mk(geo.sph,gold,.035),0,.03,.16))}
-  else for(let i=0;i<2;i++){const w=mk(geo.sph,gore.red,.05,.06,.02);w.position.set(rand(-.12,.12),rand(-.12,.12),.15);C.add(w)}
+  else if(!look.clean)for(let i=0;i<2;i++){const w=mk(geo.sph,gore.red,.05,.06,.02);w.position.set(rand(-.12,.12),rand(-.12,.12),.15);C.add(w)}
   for(let i=0;i<look.arrows;i++){const a=new THREE.Group(),sh=mk(geo.cyl,std('#6a4a2a'),.012,.55,.012);sh.position.y=.27;a.add(sh);a.add(at(mk(geo.cone,std('#d9d4c8'),.04,.12,.012),0,.55,0));a.position.set(rand(-.1,.1),rand(-.08,.12),.12);a.rotation.set(rand(.9,1.4),rand(-.4,.4),rand(-.3,.3));C.add(a);C.add(at(mk(geo.sph,gore.dark,.03,.03,.01),a.position.x,a.position.y,.155))}
   const P=parts[2];P.add(mk(geo.sph,look.noble?tunic:pants,.2,.15,.15));
   if(look.noble)P.add(at(mk(skirtGeo,tunic),0,-.17,0)); // the robe's skirt
@@ -639,6 +666,8 @@ function corpseVisual(look){
     const st=new THREE.Group();st.add(along(mk(geo.cyl,gore.red,r,.03,r),d));st.add(at(mk(geo.sph,gore.bone,r*.45),...mul3(d,-.02)));st.position.set(...top);st.visible=false;parts[i].add(st);
     const pi=i<5?1:2,piv=i<5?SH[i-3]:HIP[i-5],sock=new THREE.Group();sock.add(at(mk(geo.sph,gore.red,r*1.05,r*1.05,r*1.05),0,0,0));sock.position.set(...sub3(piv,PART_DEF[pi].pos));sock.visible=false;parts[pi].add(sock);
     v.stumps[i]=[st,sock]});
+  // a tavern drinker's mug, in the right hand, turned so it's upright when the arm is raised
+  if(look.mug){const m=mugMesh();m.position.set(...mul3(FA[1],.5));m.position.z+=.04;m.rotation.x=2.6;parts[8].add(m)}
   return v;
 }
 function disposeVisual(v){scene.remove(v.g);v.mats.forEach(m=>m.dispose())}
@@ -664,7 +693,7 @@ function spawnCorpse(P,Q,vel,omega,look,live,sc=1){
   c.springs=JOINTS.map(j=>({A:c.bodies[j.a],B:c.bodies[j.b],la:S3(j.far),lb:S3(sub3(add3(PART_DEF[j.a].pos,j.far),PART_DEF[j.b].pos)),k:j.k*m3,c:j.c*m3,on:true,flop:j.a!==2}));
   drawBodies(c);corpses.push(c);return c;
 }
-function clearCorpses(){clearNobles();corpses.splice(0).forEach(c=>{c.cons.forEach(k=>world.removeConstraint(k));c.bodies.forEach(b=>world.remove(b));disposeVisual(c.v)});tears.length=0}
+function clearCorpses(){clearNobles();corpses.splice(0).forEach(c=>{c.cons.forEach(k=>world.removeConstraint(k));c.bodies.forEach(b=>world.remove(b));disposeVisual(c.v)});tears.length=0;resetVillage()}
 const _a=new CANNON.Vec3(),_b=new CANNON.Vec3();
 function applySpring(s,loose){
   if(!s.on)return;const fl=loose&&s.flop,k=fl?s.k*FLOP.k:s.k,cd=fl?s.c*FLOP.c:s.c;
@@ -683,6 +712,7 @@ const tears=[];
 function hit(c,i,b,e){
   const iv=Math.abs(e.contact.getImpactVelocityAlongNormal()),other=e.body;
   if(other.material!==M.flesh)c.landed=true;
+  if(other.glass&&hitGlass(other.glass,e,iv,b))return; // a tavern window shatters and lets it through (SPEC §4)
   if(iv>1.5&&c.sndCD<=0){c.sndCD=.08;sfx.impact(other,iv)}
   if(other.spike&&PART_DEF[i].limb&&iv>TEAR.spikeMin&&Math.random()<TEAR.spikeChance)tears.push({c,i:ROOT(i),spin:true});
   else if(other.stone&&!PART_DEF[i].limb&&iv>TEAR.impact&&Math.random()<TEAR.chance){const on=LIMBS.filter(j=>!c.torn.includes(j));if(on.length)tears.push({c,i:pick(on),spin:false})}
@@ -858,7 +888,7 @@ function showGuide(on){aimG.visible=on;$('#meter').hidden=!on;if(!on)return;aimG
    over and vomit, then go limp as ragdolls. While standing they are drawn by hand (poseFigure) and carry a
    kinematic body; a corpse that touches one knocks them down at once. Numbers are Claude's
    calls, for the user to tune. */
-const NOBLE={size:.85,gap:.5,speed:1.3,dist:[1.2,1.1],vomit:[1.5,2.1],rate:170,ring:(TOWER.rIn+TOWER.rOut)/2};
+const NOBLE={size:.85,gap:.5,speed:1.3,dist:[1.2,1.1],vomit:[1.5,2.1],rate:170,ring:(TOWER.rIn+TOWER.rOut)/2,climb:1.1,knock:1.5}; // knock: how fast a corpse must be moving to knock one down
 const nobles=[];
 const HIPC=[0,.9,0],NECK=[0,1.52,0],_one=new THREE.Vector3(1,1,1),_e=new THREE.Euler();
 // a rotation by (x, y, z) about point p, as a matrix
@@ -877,9 +907,11 @@ function merlonAt(a){const step=Math.PI*2/TOWER.segs,k=Math.round(a/step/2)*2,d=
 // where a noble is after walking s metres from the door: feet, walking direction and the way to vomit (out)
 function nobleAt(N,s){
   const T=N.T,D=T.door;
-  if(D.top){ // up out of the trapdoor, then along the battlements
-    if(s<0)return {p:new THREE.Vector3(T.x+D.x,TOWER.h+s*2,T.z+D.z),dir:0,out:0};
-    const a=D.a-s/NOBLE.ring;return {p:new THREE.Vector3(T.x+Math.sin(a)*NOBLE.ring,TOWER.h+merlonAt(a),T.z+Math.cos(a)*NOBLE.ring),dir:Math.atan2(-Math.cos(a),Math.sin(a)),out:a}}
+  if(D.top){ // up out of the trapdoor in the pit floor, up the pit wall onto the battlements, then along them
+    if(s<0)return {p:new THREE.Vector3(T.x+D.x,floorY+s*2,T.z+D.z),dir:D.a,out:D.a};
+    if(s<NOBLE.climb){const k=s/NOBLE.climb,up=Math.min(1,k/.6),r=Math.hypot(D.x,D.z)+(NOBLE.ring-Math.hypot(D.x,D.z))*Math.max(0,(k-.4)/.6);
+      return {p:new THREE.Vector3(T.x+Math.sin(D.a)*r,floorY+(TOWER.h-floorY)*up*up*(3-2*up),T.z+Math.cos(D.a)*r),dir:D.a,out:D.a}}
+    const a=D.a-(s-NOBLE.climb)/NOBLE.ring;return {p:new THREE.Vector3(T.x+Math.sin(a)*NOBLE.ring,TOWER.h+merlonAt(a),T.z+Math.cos(a)*NOBLE.ring),dir:Math.atan2(-Math.cos(a),Math.sin(a)),out:a}}
   const a=D.a+N.spread;return {p:new THREE.Vector3(T.x+Math.sin(D.a)*TOWER.rOut*1.05+Math.sin(a)*s,0,T.z+Math.cos(D.a)*TOWER.rOut*1.05+Math.cos(a)*s),dir:a,out:a};
 }
 function nobleCome(T){
@@ -890,8 +922,8 @@ function nobleCome(T){
     [.35,.9,1.4].forEach(y=>kb.addShape(new CANNON.Sphere(.2*NOBLE.size),new CANNON.Vec3(0,y*NOBLE.size,0)));
     // the first out walks farthest, and later ones go past those already out, so they don't end up on each other
     const N={T,v,kb,look,state:'wait',t:-(k+busy)*NOBLE.gap,s:-.6,ph:rand(0,6),spread:(k-(n-1)/2)*.55+rand(-.15,.15),
-      dist:NOBLE.dist[0]+((n-1-k+here.length)%4)*NOBLE.dist[1]+rand(0,.4)+(T.door.top?0:rand(0,.8)),vomit:rand(...NOBLE.vomit),lean:0,yaw:0,knock:null};
-    kb.addEventListener('collide',e=>{const c=e.body.corpse;if(c&&c.state!=='noble'&&!N.knock)N.knock=e.body.velocity.clone()});
+      dist:NOBLE.dist[0]+((n-1-k+here.length)%4)*NOBLE.dist[1]+rand(0,.4)+(T.door.top?NOBLE.climb:rand(0,.8)),vomit:rand(...NOBLE.vomit),lean:0,yaw:0,knock:null};
+    kb.addEventListener('collide',e=>{const c=e.body.corpse;if(c&&c.state!=='noble'&&!N.knock&&e.body.velocity.norm()>NOBLE.knock)N.knock=e.body.velocity.clone()}); // corpses lying still in the pit don't
     nobles.push(N);
   }
 }
@@ -932,6 +964,157 @@ function nobleTick(dt,t){
     _yq.setFromAxisAngle(UP,N.yaw);poseFigure(N.v,N.at.p,_yq,a,NOBLE.size);
     N.kb.position.set(N.at.p.x,N.at.p.y,N.at.p.z);
   }
+}
+
+/* ---------- the tavern and the blacksmith (SPEC §4) ----------
+   Easter eggs at the front of the village; none of it scores. A hard enough hit shatters a tavern window and the
+   corpse goes through. Drinkers stand round the tables out front, cheer with raised mugs when someone scores, and
+   fall as ragdolls when a corpse touches them; the tables are loose, so a corpse tips them over. All of it is put
+   back at the start of each turn. Places, sizes and numbers are Claude's calls, for the user to tune. */
+const VIL={glass:3.5,knock:1.5,cheer:2.2,table:18};
+M.wood=new CANNON.Material('wood');cm(M.flesh,M.wood,.5,.1);cm(M.wood,M.ground,.6,.05);cm(M.wood,M.stone,.5,.05);cm(M.wood,M.wood,.5,.05);
+const glassBits=spray({max:300,splats:140,size:.07,col:'#d6eef7',splat:'#c4dde8',stick:.5,big:.3});
+// the rectangles [x0,x1,y0,y1] of a wall W wide and H high (x from its middle) with holes cut out
+function holed(W,H,holes){
+  const xs=[...new Set([-W/2,W/2,...holes.flatMap(h=>[h[0],h[1]])])].sort((a,b)=>a-b),R=[];
+  for(let i=0;i<xs.length-1;i++){const x0=xs[i],x1=xs[i+1],m=(x0+x1)/2,cut=holes.filter(h=>h[0]<m&&h[1]>m).sort((a,b)=>a[2]-b[2]);
+    let y=0;for(const h of cut){if(h[2]>y)R.push([x0,x1,y,h[2]]);y=h[3]}if(y<H)R.push([x0,x1,y,H])}
+  return R;
+}
+// a building's group and still body at B, facing the catapult; slab() adds a box that is drawn and, if solid, collides
+function building(B){
+  const g=new THREE.Group();g.position.set(B.x,0,B.z);scene.add(g);
+  const body=new CANNON.Body({mass:0,material:M.stone});body.position.set(B.x,0,B.z);
+  const slab=(w,h,d,x,y,z,mat,solid=true,rx=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.rotation.x=rx;m.castShadow=m.receiveShadow=true;g.add(m);
+    if(solid){const q=new CANNON.Quaternion();q.setFromAxisAngle(new CANNON.Vec3(1,0,0),rx);body.addShape(new CANNON.Box(new CANNON.Vec3(w/2,h/2,d/2)),new CANNON.Vec3(x,y,z),q)}return m};
+  const roof=(w,h,d,y,mat)=>{const m=new THREE.Mesh(roofGeo,mat);m.scale.set(w,h,d);m.position.y=y;m.castShadow=true;g.add(m);body.addShape(prismShape(w,h,d),new CANNON.Vec3(0,y,0))};
+  return {g,body,slab,roof};
+}
+const roofGeo=(()=>{const P=[],F=[[0,3,2,1],[0,1,4,5],[2,3,5,4],[1,2,4],[3,0,5]];F.forEach(f=>{for(let k=1;k<f.length-1;k++)P.push(...PRISM[f[0]],...PRISM[f[k]],...PRISM[f[k+1]])});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();return g})();
+const timber=std('#3b2a1c',{roughness:.9}),tile=std('#5e3b30',{roughness:.9,flatShading:true});
+
+// the tavern: two storeys, timber-framed, four glass windows on its front (two down, two up), a door and a sign
+const TAVERN=(()=>{
+  const B=TAV,W=B.w,D=B.d,H=B.h,T=.3,{g,body,slab,roof}=building(B);
+  const plaster=std('#e2d6bb',{roughness:.95}),inside=std('#5a4632',{roughness:1,emissive:lin('#4a2a0e'),emissiveIntensity:.6});
+  const HOLES=[[-2.9,-1.7,.9,2.05],[1.7,2.9,.9,2.05],[-2.9,-1.7,2.6,3.65],[1.7,2.9,2.6,3.65]];
+  slab(W,H,T,0,H/2,-D/2+T/2,plaster);for(const s of [-1,1])slab(T,H,D-2*T,s*(W/2-T/2),H/2,0,plaster);
+  holed(W,H,HOLES).forEach(([x0,x1,y0,y1])=>slab(x1-x0,y1-y0,T,(x0+x1)/2,(y0+y1)/2,D/2-T/2,plaster));
+  slab(W,.2,D,0,H+.1,0,timber);roof(W+.7,B.roof,D+.8,H+.2,tile);
+  // inside, lit warm so the windows glow: a floor, the inner walls' faces and a counter
+  slab(W-2*T-.02,.04,D-2*T-.02,0,.02,0,inside,false);slab(W-2*T-.02,H-.1,.02,0,H/2,-D/2+T+.02,inside,false);
+  for(const s of [-1,1])slab(.02,H-.1,D-2*T-.04,s*(W/2-T-.02),H/2,0,inside,false);slab(W-2*T-.04,.02,D-2*T-.04,0,H-.03,0,inside,false);
+  slab(3.4,1.05,.6,0,.53,-D/2+1.2,timber);
+  // the timber frame on the outside: corner posts, a beam at each floor, posts by the windows and window frames
+  const zf=D/2+.03;for(const s of [-1,1]){slab(.2,H,.2,s*(W/2-.05),H/2,zf-.08,timber,false);slab(.2,H,.2,s*(W/2-.05),H/2,-D/2+.05,timber,false);slab(.08,.18,D,s*(W/2+.02),2.35,0,timber,false)}
+  slab(W,.18,.08,0,2.35,zf,timber,false);slab(W,.18,.08,0,H-.09,zf,timber,false);slab(W,.18,.08,0,.09,zf,timber,false);
+  HOLES.forEach(([x0,x1,y0,y1])=>{slab(x1-x0+.24,.1,.1,(x0+x1)/2,y0-.05,zf,timber,false);slab(x1-x0+.24,.1,.1,(x0+x1)/2,y1+.05,zf,timber,false);
+    for(const x of [x0-.06,x1+.06])slab(.1,y1-y0,.1,x,(y0+y1)/2,zf,timber,false)});
+  for(const s of [-1,1]){const d=slab(.08,2.4,.08,s*.9,1.2,zf,timber,false);d.rotation.z=s*.5} // a cross brace each side of the door
+  slab(1.15,2.1,.1,0,1.05,D/2+.02,std('#5a3418',{roughness:.85}),false);slab(.08,.08,.06,.38,1.05,D/2+.09,std('#2c2c30',{metalness:.6}),false);
+  slab(.5,1.2,.5,W/2-1.2,H+B.roof*.55,-.6,std('#6e655c',{roughness:1}));
+  // the sign: a board on an iron arm, with a mug painted on it
+  const signTex=tex(128,96,(c,w,h)=>{c.fillStyle='#6a4520';c.fillRect(0,0,w,h);c.strokeStyle='#3a2410';c.lineWidth=6;c.strokeRect(3,3,w-6,h-6);
+    c.fillStyle='#d9a42a';c.fillRect(44,30,34,44);c.fillStyle='#fff8e6';c.beginPath();c.ellipse(61,30,20,9,0,0,7);c.fill();c.strokeStyle='#d9a42a';c.lineWidth=7;c.beginPath();c.arc(80,52,11,-1.3,1.3);c.stroke()});
+  slab(1.1,.06,.06,-W/2-.5,3.1,D/2-.45,std('#2c2c30',{metalness:.6}),false); // an iron arm out from the side, near the front
+  const signM=new THREE.MeshStandardMaterial({map:signTex,roughness:.9}),sign=new THREE.Mesh(new THREE.BoxGeometry(.8,.6,.06),[timber,timber,timber,timber,signM,signM]);
+  sign.position.set(-W/2-.62,2.74,D/2-.45);sign.castShadow=true;g.add(sign);
+  stoneBody(body);
+  // the windows: glass that holds against a soft hit and shatters under a hard one
+  const glassM=new THREE.MeshStandardMaterial({color:lin('#a9cfe0'),transparent:true,opacity:.38,roughness:.08,metalness:.2,depthWrite:false});
+  const panes=HOLES.map(([x0,x1,y0,y1])=>{const w=x1-x0,h=y1-y0,m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.04),glassM);m.position.set((x0+x1)/2,(y0+y1)/2,D/2-T/2);g.add(m);
+    const b=new CANNON.Body({mass:0,material:M.stone});b.addShape(new CANNON.Box(new CANNON.Vec3(w/2,h/2,.06)));b.position.set(B.x+m.position.x,m.position.y,B.z+m.position.z);
+    const bar=slab(.05,h,.06,m.position.x,m.position.y,zf-.06,timber,false); // the middle bar goes with the glass
+    const P={m,bar,b,w,h,broken:false};b.glass=P;world.addBody(b);return P});
+  // tables out front, loose, each with mugs on it
+  const tables=[[-2.7,D/2+2],[2.7,D/2+2],[0,D/2+3.7]].map(([x,z])=>{
+    const tg=new THREE.Group();scene.add(tg);const top=new THREE.Mesh(new THREE.BoxGeometry(1.5,.07,.8),std('#7a5634',{roughness:.85}));top.position.y=.26;top.castShadow=top.receiveShadow=true;tg.add(top);
+    for(const s of [-1,1]){const l=new THREE.Mesh(new THREE.BoxGeometry(.08,.72,.66),std('#5b3e22'));l.position.set(s*.58,-.14,0);l.castShadow=true;tg.add(l)}
+    const b=new CANNON.Body({mass:VIL.table,material:M.wood,angularDamping:.2});b.addShape(new CANNON.Box(new CANNON.Vec3(.75,.035,.4)),new CANNON.Vec3(0,.26,0));
+    for(const s of [-1,1])b.addShape(new CANNON.Box(new CANNON.Vec3(.04,.36,.33)),new CANNON.Vec3(s*.58,-.14,0));
+    b.position.set(B.x+x,.5,B.z+z);b.table=true;world.addBody(b);return {g:tg,b,home:[B.x+x,B.z+z],mugs:[]}});
+  // the drinkers round them: [table, dx, dz]
+  const drinkers=[[0,-1.08,.1],[0,.2,.88],[1,1.08,0],[2,-.4,-.88],[2,.5,.88]].map(([k,dx,dz])=>{const [tx,tz]=tables[k].home;return {x:tx+dx,z:tz+dz,yaw:Math.atan2(-dx,-dz),N:null}});
+  return {panes,tables,drinkers};
+})();
+
+// the blacksmith: a stone smithy with a forge under an open lean-to, an anvil and a water barrel; all of it collides
+const SMITHY=(()=>{
+  const B=SMITH,W=B.w,D=B.d,H=B.h,{g,body,slab,roof}=building(B);
+  const rubble=wallTex.clone();rubble.needsUpdate=true;rubble.repeat.set(W/2.2,H/2.2);const stoneW=std('#d6c4a6',{map:rubble,roughness:1});
+  slab(W,H,D,0,H/2,0,stoneW);roof(W+.6,B.roof,D+.7,H,std('#4a4c55',{roughness:.8,flatShading:true}));
+  slab(.7,1.6,.7,W/2-1,H+B.roof*.6,-.5,std('#6e655c',{roughness:1}));
+  slab(1.1,2,.1,1.6,1,D/2+.03,std('#4a2c18',{roughness:.9}),false);
+  // the lean-to: two posts and a sloping board roof over the forge and anvil
+  const zl=D/2+2.4,yl=2.3,run=zl-D/2,drop=H-.3-yl,len=Math.hypot(run,drop);
+  for(const s of [-1,1])slab(.18,yl,.18,s*(W/2-.3),yl/2,zl-.1,timber);
+  slab(W,.1,len+.2,0,(H-.3+yl)/2,D/2+run/2,std('#5d4128',{roughness:.9}),true,Math.atan2(drop,run));
+  // the forge: a stone hearth with glowing coals and a hood
+  slab(1.5,.9,1.1,-1.5,.45,D/2+.8,stoneW);
+  const coals=slab(1.2,.06,.8,-1.5,.92,D/2+.8,std('#ff6a1a',{emissive:lin('#ff5a10'),emissiveIntensity:1.4,roughness:.6}),false);
+  // the anvil on a stump, and a water barrel
+  const stump=new THREE.Mesh(new THREE.CylinderGeometry(.26,.3,.55,10),std('#6b4a2a'));stump.position.set(.9,.275,D/2+1.4);stump.castShadow=true;g.add(stump);
+  body.addShape(new CANNON.Box(new CANNON.Vec3(.27,.275,.27)),new CANNON.Vec3(.9,.275,D/2+1.4));
+  const iron=std('#2a2a2e',{metalness:.7,roughness:.4});slab(.62,.2,.24,.9,.65,D/2+1.4,iron);slab(.3,.12,.3,.9,.5,D/2+1.4,iron,false);
+  const horn=new THREE.Mesh(new THREE.ConeGeometry(.1,.32,8),iron);horn.rotation.z=Math.PI/2;horn.position.set(1.35,.67,D/2+1.4);horn.castShadow=true;g.add(horn);
+  const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.8,12),std('#6b4a2a'));barrel.position.set(2.3,.4,D/2+.7);barrel.castShadow=true;g.add(barrel);
+  body.addShape(new CANNON.Box(new CANNON.Vec3(.33,.4,.33)),new CANNON.Vec3(2.3,.4,D/2+.7));
+  stoneBody(body);
+  return {coals};
+})();
+
+// a drinker (SPEC §4): plain clothes, no wounds, a mug in the hand
+const DRINK=['#6b4a2a','#3e5a3a','#7a3a2a','#4a4a6a','#8a7a5a','#5a2f3f'];
+const drinkerLook=()=>({skin:pick(FAIR),tunic:pick(DRINK),pants:pick(PANTS),hair:Math.random()<.8?pick(HAIRS):null,cap:Math.random()<.35?pick(['#4a3a2a','#2e3a2a','#5a2a2a']):null,helmet:false,arrows:0,gash:false,clean:true,mug:true});
+function drinkerStand(D){
+  const look=drinkerLook(),v=corpseVisual(look);setEyes(v,true,false);
+  const kb=new CANNON.Body({mass:0,type:CANNON.Body.KINEMATIC,material:M.flesh});[.35,.9,1.4].forEach(y=>kb.addShape(new CANNON.Sphere(.2),new CANNON.Vec3(0,y,0)));kb.position.set(D.x,0,D.z);
+  const N={v,kb,look,state:'walk',ph:rand(0,6),cheer:0,delay:0,knock:null,at:{p:new THREE.Vector3(D.x,0,D.z),out:D.yaw},lean:0,yaw:D.yaw};
+  kb.addEventListener('collide',e=>{const o=e.body;if(N.knock||!(o.corpse&&o.corpse.state!=='noble'||o.table))return;if(o.velocity.norm()>VIL.knock)N.knock=o.velocity.clone()});
+  world.addBody(kb);D.N=N;
+}
+function drinkerFall(D,vel){
+  const N=D.N;world.remove(N.kb);disposeVisual(N.v);N.state='down';
+  const c=spawnCorpse(N.at.p,new THREE.Quaternion().setFromAxisAngle(UP,N.yaw),new THREE.Vector3(vel.x,Math.max(.5,vel.y),vel.z),new THREE.Vector3(rand(-2,2),rand(-1,1),rand(-2,2)),N.look,false);c.state='noble';setEyes(c.v,true,true);
+}
+// mugs knocked off a table fly, then lie where they land; not physics
+const debris=[];
+function mugMesh(){const m=new THREE.Group(),w=std('#8a5a2a',{roughness:.8});m.add(at(mk(geo.cyl,w,.05,.12,.05),0,0,0));m.add(at(mk(geo.cyl,std('#fff6dc',{roughness:.9}),.048,.02,.048),0,.065,0));
+  const h=new THREE.Mesh(new THREE.TorusGeometry(.035,.01,5,10,Math.PI),w);h.rotation.z=-Math.PI/2;h.position.x=.05;m.add(h);return m}
+// puts the windows, tables, mugs and drinkers back (at the start of each turn)
+function resetVillage(){
+  glassBits.clear();debris.splice(0).forEach(d=>scene.remove(d.m));
+  TAVERN.panes.forEach(P=>{P.m.visible=P.bar.visible=true;if(P.broken){P.broken=false;P.b.collisionResponse=true;world.addBody(P.b)}});
+  TAVERN.tables.forEach(T=>{T.b.position.set(T.home[0],.5,T.home[1]);T.b.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),rand(-.08,.08));T.b.velocity.set(0,0,0);T.b.angularVelocity.set(0,0,0);
+    T.mugs.forEach(m=>T.g.remove(m));T.mugs=[[-.45,.1],[.15,-.15],[.5,.12]].slice(0,2+(Math.random()<.5)).map(([x,z])=>{const m=mugMesh();m.position.set(x,.36,z);T.g.add(m);return m})});
+  TAVERN.drinkers.forEach(D=>{if(D.N&&D.N.state==='walk'){world.remove(D.N.kb);disposeVisual(D.N.v)}D.N=null;drinkerStand(D)});
+}
+const breaks=[];
+// a hit on a window (from hit()): hard enough and it shatters and lets the corpse through
+function hitGlass(P,e,iv,b){if(P.broken||iv<VIL.glass)return false;P.broken=true;e.contact.enabled=false;P.b.collisionResponse=false;breaks.push({P,v:b.velocity.clone()});return true}
+function villageAfterStep(){
+  while(breaks.length){const {P,v}=breaks.shift();world.remove(P.b);P.m.visible=P.bar.visible=false;const p=P.m.getWorldPosition(new THREE.Vector3());
+    for(let k=0;k<60;k++)glassBits.drop(new THREE.Vector3(p.x+rand(-P.w/2,P.w/2),p.y+rand(-P.h/2,P.h/2),p.z),new THREE.Vector3(v.x*rand(.1,.4)+rand(-1.5,1.5),rand(-.5,2.5),v.z*rand(.1,.4)+rand(-1.5,1.5)));
+    sfx.glass()}
+}
+// everyone standing raises their mug (SPEC §4: when someone scores)
+function cheer(){TAVERN.drinkers.forEach(D=>{if(D.N&&D.N.state==='walk'){D.N.delay=rand(0,.35);D.N.cheer=VIL.cheer+D.N.delay}})}
+const _tu=new CANNON.Vec3();
+function villageTick(dt,t){
+  glassBits.tick(dt);SMITHY.coals.material.emissiveIntensity=1.2+.35*Math.sin(t*5.3)+.2*Math.sin(t*13.1);
+  TAVERN.tables.forEach(T=>{const b=T.b;T.g.position.set(b.position.x,b.position.y,b.position.z);T.g.quaternion.set(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w);
+    if(T.mugs.length){b.quaternion.vmult(new CANNON.Vec3(0,1,0),_tu);if(_tu.y<.85||b.velocity.norm()>1.2){T.mugs.forEach(m=>{const p=m.getWorldPosition(new THREE.Vector3());T.g.remove(m);m.position.copy(p);scene.add(m);
+      debris.push({m,v:new THREE.Vector3(b.velocity.x+rand(-1.5,1.5),rand(1,3),b.velocity.z+rand(-1.5,1.5)),w:new THREE.Vector3(rand(-9,9),rand(-9,9),rand(-9,9))})});T.mugs=[]}}});
+  for(const d of debris){if(!d.v)continue;d.v.y-=9.82*dt;d.m.position.addScaledVector(d.v,dt);d.m.rotation.x+=d.w.x*dt;d.m.rotation.z+=d.w.z*dt;if(d.m.position.y<=.05){d.m.position.y=.05;d.m.rotation.set(Math.PI/2,rand(0,6),0);d.v=null}}
+  TAVERN.drinkers.forEach(D=>{const N=D.N;if(!N||N.state!=='walk')return;
+    if(N.knock){drinkerFall(D,N.knock.scale(.6));return}
+    let a,bob=0;
+    if(N.cheer>0){N.cheer-=dt;const k=N.cheer>VIL.cheer?0:Math.min(1,(VIL.cheer-N.cheer)*5,N.cheer*4);bob=.07*Math.abs(Math.sin(t*9+N.ph))*k;
+      a={lean:-.1*k,sway:.1*Math.sin(t*6+N.ph)*k,nod:-.3*k,arm:[-.2-2.1*k,-.9-2*k],out:.15+.35*k,elbow:-1.4+1.1*k,leg:[0,0],knee:[.15*k,.15*k]}}
+    else{const sip=Math.max(0,Math.sin(t*.7+N.ph*3)-.85)/.15; // now and then a sip
+      a={lean:.04,sway:.05*Math.sin(t*1.3+N.ph),nod:-.35*sip,arm:[.08,-.9-.5*sip],out:.12,elbow:-1.4-.4*sip,leg:[0,0],knee:[0,0]}}
+    _yq.setFromAxisAngle(UP,N.yaw);poseFigure(N.v,_p.set(D.x,bob,D.z),_yq,a,1)});
 }
 
 /* ---------- camera (SPEC §4) ----------
@@ -1012,6 +1195,7 @@ const sfx={
     else if(other.stone){noise(t,'bandpass',900,1.4,vol,.12);tone(t,'sine',140,70,vol*.6,.12)}
     else noise(t,'lowpass',400,.7,vol*.8,.12);
     if(v>8)this.splat(Math.min(1,v/16))},
+  glass(){if(!on())return;const t=ac.currentTime;noise(t,'highpass',3500,.8,.4,.25);noise(t+.02,'bandpass',6000,3,.25,.4);for(let k=0;k<6;k++)tone(t+.03+k*rand(.03,.07),'sine',rand(2800,5200),rand(2600,5000),.06,rand(.1,.25))},
   splat(k){if(!on())return;const t=ac.currentTime;noise(t,'bandpass',700,1.8,.35*k,.22,.6);noise(t+.03,'lowpass',300,1,.25*k,.15)},
   thunk(){if(!on())return;const t=ac.currentTime;tone(t,'sine',110,38,.55,.45);noise(t,'lowpass',700,1,.4,.25);noise(t+.12,'bandpass',1800,3,.12,.3,.7)},
   creak(){if(!on())return;const t=ac.currentTime;tone(t,'sawtooth',rand(140,180),rand(110,130),.04,.18,.03)},
@@ -1109,7 +1293,7 @@ function land(c,T,late){
 function resolvePending(){
   const P=S.pending;S.pending=null;addPoints(P.pts);
   const note=[P.each?MSG.eachTower:P.allIn?MSG.allIn:'',P.pts&&P.late?MSG.lateIn:''].filter(Boolean).join(' · ');
-  sfx.score(P.pts);plusOne(S.turn,(P.allIn?1:0)+(P.each?1:0));
+  if(P.pts>0)cheer();sfx.score(P.pts);plusOne(S.turn,(P.allIn?1:0)+(P.each?1:0));
   say(MSG.said(current().name,P.pts,S.tb?(S.tb.pts[S.turn]||0):current().score)+(note?'. '+note:''));
   hud();
 }
@@ -1194,9 +1378,9 @@ function heldTick(dt,t){
 function frame(){
   const raw=clock.getDelta(),dt=Math.min(raw,.05),t=clock.elapsedTime;watchSpeed(raw);
   if(!S.paused){
-    world.step(1/240,dt,14);doTears();
+    world.step(1/240,dt,14);doTears();villageAfterStep();
     for(const c of corpses){c.age+=dt;c.sndCD-=dt;c.screamT-=dt;drawBodies(c);if(c.live)setEyes(c.v,true,c.screamT>0)}
-    armTick(dt);heldTick(dt,t);nobleTick(dt,t);bloodTick(dt);spikeTick(dt);camTick(dt);plusTick(dt);
+    armTick(dt);heldTick(dt,t);nobleTick(dt,t);villageTick(dt,t);bloodTick(dt);spikeTick(dt);camTick(dt);plusTick(dt);
     sceneryTick(dt,t);
     if(['aim','swing','flying','between','settling'].includes(S.phase))watchField(dt);
     if(S.pending){S.pending.t-=dt;if(S.pending.t<=0)resolvePending()}

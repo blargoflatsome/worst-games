@@ -103,3 +103,14 @@ decisions at the end.
   light about half that; the arrow's size shows the strength; rain is picked each round with the wind, about 1
   round in 4, and in rain the corpses need about 10% more power to reach the same tower; Easy is always calm (no
   wind, no rain), Normal and Hard have both. Claude's calls in SPEC §6 (Wind and rain).
+- 2026-12-12: "the trap door should be in the same platform the corpses land on, not on the palisades as that
+  doesn't make sense. The village should improved, more realism, you should be able to hit the buildings with a
+  corpse. One building toward the front should be a tavern, maybe you could have corpses break threw windows.
+  People outside the tavern cheer with raised drinks when you score. You can also hit them and overturn their
+  tables These do not earn points but they be fun easter eggs for a player to uncover when shooting too hard. Have
+  another front building be a blacksmith that can also be hit with corpses. The ground around the buildings and up
+  to the wall should be cobblestone streets not grass" (user) Answers (user): the nobles come up through the
+  trapdoor among the corpses lying in the pit, then climb onto the battlements as before, and a corpse lying on the
+  trapdoor still counts; the tavern and blacksmith stand in the front row of the village, just behind the wall near
+  the towers, where overshot corpses land, one on each side; the cobblestones cover all the ground behind the wall,
+  round the towers too. Claude's calls in SPEC §4 (the village) and §13.5.

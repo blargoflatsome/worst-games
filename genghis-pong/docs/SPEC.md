@@ -70,10 +70,28 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - **A lively scene.** (user, 2026-12-12) Trees and bushes around the field, clouds in the sky, warm
   late-afternoon light and stronger colours, a Mongol camp behind the catapult (gers, banners and a campfire with
   smoke), and smoke rising from behind the castle. (Claude's call: where each goes, how many, and how they look)
-- **A medieval city behind the wall**, with the towers still the clear targets. (user, 2026-12-12) (Claude's call:
+- **A medieval village behind the wall**, with the towers still the clear targets. (user, 2026-12-12) (Claude's call:
   houses with steep roofs, a church spire and rooftops filling the ground behind and around the towers, lower than
-  the towers and in duller colours, kept clear of the towers' pits and the back towers' doors; scenery only, so a
-  corpse that lands among them rolls on the ground as before)
+  the towers and in duller colours, kept clear of the towers' pits and the back towers' doors)
+  - **More realistic, and corpses can hit the buildings.** (user, 2026-12-12) A corpse that hits a house bounces off
+    its walls and roof like stone. (Claude's call: each house collides as a box with a sloped roof; the church too;
+    the walls tear limbs off like the castle's stone)
+  - **A tavern at the front of the village**, just behind the wall near the towers, where overshot corpses land.
+    (user, 2026-12-12) **Corpses break through its windows.** (user) **People outside the tavern cheer with raised
+    drinks when someone scores.** (user) **They can be hit: they fall and their tables overturn.** (user)
+    (Claude's calls, for the user to tune: the tavern stands behind and to the left of the left back tower, facing
+    the catapult, two storeys, timber-framed, with a hanging sign; four glass windows on its front (two down, two
+    up), each big enough for a corpse to go through: a hard enough hit shatters the glass and the corpse goes in;
+    three tables out front with mugs, five drinkers standing round them with a mug in hand; when a corpse touches
+    one, they fall as a ragdoll like the nobles; when a corpse hits a table it tips over; they cheer for about 2 s;
+    windows, tables and drinkers are back at the start of each turn)
+  - **A blacksmith at the front of the village** that corpses can hit. (user, 2026-12-12) (Claude's call: mirrored on
+    the right, behind and to the right of the right back tower: a stone smithy with a forge under an open lean-to,
+    an anvil, a glowing forge with a little smoke; all of it collides)
+  - **None of it scores.** (user, 2026-12-12) A corpse in the village is out, as before.
+  - **Cobblestone streets, not grass, behind the wall**, round the buildings and the towers, up to the wall. (user,
+    2026-12-12) Grass stays in front of the wall. (Claude's call: the cobbles cover the whole width behind the wall
+    and reach past the church)
 - **A castle wall** stands between the catapult and the towers: grey brick with crenellations along the top, as in
   the real game. (user, from the photos) A corpse has to go over it.
 - **Spikes on the wall.** (user, 2026-12-12) A limb that hits one can be torn off (§5). Where they sit: iron spikes
@@ -98,10 +116,11 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   7 m tall, 4.8 m across, with a pit 3.8 m across and 1.2 m deep at the top. The overview looks down from behind
   and above the catapult, about 26 m up (user); there is no strip of sky any more. (Claude's call)
 - **Doors for the nobles** (§5). (user, 2026-12-12) The near tower has a door at the top, **facing the catapult**
-  (user, 2026-12-12); the back towers have a door at the foot, on the ground behind the wall. (Claude's call: the
-  near tower's door is a wooden trapdoor in the battlements at the back of its top, its lid standing open towards
-  the catapult, and the nobles climb up out of it (user, 2026-12-12: no stair turret; a trapdoor is fine); the back towers' doors face out to
-  the side, where they show over the wall. Neither door touches the physics, so the towers play as before.)
+  (user, 2026-12-12); the back towers have a door at the foot, on the ground behind the wall. **The near tower's door is a trapdoor in the floor of its
+  pit, where the corpses land, not on the battlements.** (user, 2026-12-12) (Claude's call: at the back of the pit,
+  its lid standing open against the pit wall; the back towers' doors face out to the side, where they show over the
+  wall. Neither door touches the physics, so the towers play as before, and a corpse lying on the trapdoor still
+  counts (user, 2026-12-12).)
 
 ## 5. The corpses
 - Ragdolls with a head, body, arms and legs, like Baby Toss's babies but grown men. Cartoon look, full gore.
@@ -127,8 +146,8 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 ### Sick nobles
 - **When a corpse scores, 1 to 3 nobles come out, stagger and vomit, then collapse and lie there for the rest of
   the turn.** Corpses can knock into them. (user, 2026-12-12)
-  - **Near tower:** they come out of a door at the top and stagger along the battlements. (user) (Claude's call:
-    they climb up out of the trapdoor, §4)
+  - **Near tower:** they climb up out of the trapdoor in the pit floor, among the corpses lying there, then up onto
+    the battlements and stagger along them. (user, 2026-12-12)
   - **Back towers:** they come out of a door at the tower's foot. (user)
 - (Claude's calls, for the user to tune) They wear noble clothing: a rich robe in one of a few deep colours with a
   gold belt and chain, a velvet cap, pale hose, no wounds, eyes open. **A little smaller than the corpses.** (user,
@@ -267,3 +286,5 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 3. **Wind and rain** (§6): how strong the wind feels, and whether the rain's extra weight is about 10% more power.
 4. **Camera and nobles** (§4, §5): how close the follow camera sits, how long it holds on the tower, how long the
    nobles take, and the near tower's nobles climbing over the merlons need the user to see them in play.
+5. **Village** (§4): where the tavern and blacksmith stand, how hard a hit breaks a window, how many drinkers and
+   tables, and whether broken windows and fallen drinkers should stay for the whole game instead of each turn.
