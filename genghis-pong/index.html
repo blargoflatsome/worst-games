@@ -1699,6 +1699,30 @@ function voice(t,dur,f0,f1,vol,formants,wob){
   formants.forEach(([f,q,k])=>{const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const fg=ac.createGain();fg.gain.value=k;o.connect(bp).connect(fg).connect(g)});
   g.connect(master);o.start(t);lfo.start(t);o.stop(t+dur+.05);lfo.stop(t+dur+.05);
 }
+// the dragon's roar: detuned saws swelling up and falling away, roughened by a fast growl and clipped, through an
+// open "aah" mouth, with rasping breath, a sub-bass rumble under it and a short echo
+function roar(t){
+  const dur=1.9,f=[[72,1],[74,.8],[70.5,.8]],out=ac.createGain(),mix=ac.createGain(),clip=ac.createWaveShaper();
+  const curve=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;curve[i]=Math.tanh(3*x)}clip.curve=curve;
+  out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.5,t+.22);out.gain.setValueAtTime(.5,t+dur*.6);out.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  // the growl: the voice's loudness flutters fast and unevenly
+  const gr=ac.createGain(),l1=ac.createOscillator(),l1g=ac.createGain(),l2=ac.createOscillator(),l2g=ac.createGain();
+  gr.gain.value=.6;l1.frequency.value=31;l1g.gain.value=.3;l2.frequency.value=47;l2g.gain.value=.15;l1.connect(l1g).connect(gr.gain);l2.connect(l2g).connect(gr.gain);
+  f.forEach(([f0,k])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';g.gain.value=.25*k;
+    o.frequency.setValueAtTime(f0*.8,t);o.frequency.exponentialRampToValueAtTime(f0*1.35,t+.4);o.frequency.exponentialRampToValueAtTime(f0*.75,t+dur);
+    o.connect(g).connect(mix);o.start(t);o.stop(t+dur+.05)});
+  const br=ac.createBufferSource(),bf=ac.createBiquadFilter(),bg=ac.createGain();br.buffer=noiseBuf;bf.type='bandpass';bf.frequency.value=800;bf.Q.value=.6;bg.gain.value=.7;
+  br.connect(bf).connect(bg).connect(mix);br.start(t,Math.random()*.5);br.stop(t+dur+.05);
+  mix.connect(gr).connect(clip);
+  const hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=40;lp.type='lowpass';lp.frequency.value=2200;
+  [[110,.7,.9],[420,1.5,1],[750,2.5,.7],[1500,3,.2]].forEach(([fr,q,k])=>{const bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=fr;bp.Q.value=q;g.gain.value=k;clip.connect(bp).connect(g).connect(hp)});
+  hp.connect(lp).connect(out).connect(master);
+  const dl=ac.createDelay(),fb=ac.createGain(),wet=ac.createGain();dl.delayTime.value=.14;fb.gain.value=.3;wet.gain.value=.35;out.connect(dl).connect(fb).connect(dl);dl.connect(wet).connect(master);
+  // the rumble: a clean sub-bass that follows the pitch an octave down
+  const sub=ac.createOscillator(),sg=ac.createGain();sub.type='triangle';sub.frequency.setValueAtTime(29,t);sub.frequency.exponentialRampToValueAtTime(48,t+.4);sub.frequency.exponentialRampToValueAtTime(27,t+dur);
+  sg.gain.value=.9;sub.connect(sg).connect(gr);sg.connect(out);sub.start(t);sub.stop(t+dur+.05);
+  l1.start(t);l2.start(t);l1.stop(t+dur+.05);l2.stop(t+dur+.05);
+}
 const sfx={
   impact(other,v){if(!on())return;const t=ac.currentTime,vol=Math.min(.5,v*.035);
     if(other.material===M.ground){noise(t,'lowpass',260,.7,vol*1.4,.18);tone(t,'sine',90,45,vol*.8,.15)}
@@ -1715,7 +1739,7 @@ const sfx={
     const r=k&&playRec(k,rand(.92,1.06),.85*GROANS[k]);if(r)lastGroan=k;if(r){groanSrc=r.s;return r.d}const t=ac.currentTime,f=rand(85,110),d=rand(.9,1.4);voice(t,d,f,f*.8,.32,[[520,4,1],[900,5,.5]],[5,4]);return d},
   scream(k=1){if(!on())return 1.2*k;const r=playRec('scream',rand(.95,1.12),.95,k<1?1.3:0);if(r)return r.d;const t=ac.currentTime,f=rand(340,460),d=rand(1.1,1.6)*k;voice(t,d,f*1.25,f,.3,[[850,5,1],[1250,6,.7]],[6.5,28]);noise(t,'highpass',2500,.7,.03,1);return d},
   retch(){if(!on())return;const t=ac.currentTime,f=rand(120,150);voice(t,.8,f,f*.6,.3,[[420,3,1],[760,4,.6]],[11,18]);noise(t+.12,'lowpass',520,1,.3,.7)},
-  roar(){if(!on())return;const t=ac.currentTime;voice(t,1.5,95,55,.45,[[380,2,1],[700,3,.6]],[7,10]);noise(t,'lowpass',420,.8,.35,1.3)},
+  roar(){if(!on())return;roar(ac.currentTime)},
   hush(){if(groanSrc){try{groanSrc.stop()}catch(e){}groanSrc=null}}
 };
 function scream(c,k){if(c.screamT>0)return;c.screamT=sfx.scream(k)}
@@ -1723,33 +1747,110 @@ function scream(c,k){if(c.screamT>0)return;c.screamT=sfx.scream(k)}
 /* ---------- the dragon (SPEC §7) ----------
    A corpse thrown at full power is snatched by a dragon 70% of the time (user, 2026-12-13): it dives in, grabs the
    corpse in its hind claws and flies off with it. That corpse scores nothing and the turn goes on. The dragon is
-   built from simple shapes; its size, path and timing are Claude's calls, for the user to tune. */
+   built from simple shapes, with jointed wings; its size, path and timing are Claude's calls, for the user to tune. */
 const DRAGON={chance:.7,full:.999,dive:.9,from:{ahead:16,side:13,up:6},carry:2.4,speed:15,climb:5,gone:14};
 let dragon=null;
 const dragonModel=(()=>{
-  const g=new THREE.Group(),skin=std('#5a1f1a',{roughness:.7,flatShading:true}),belly=std('#b08a4a',{roughness:.8,flatShading:true}),
-    wingM=std('#3d1512',{roughness:.8,side:THREE.DoubleSide,flatShading:true}),horn=std('#d8cfb8',{roughness:.6}),eye=std('#ffcc33',{emissive:lin('#ff9900'),emissiveIntensity:1.5});
-  const part=(geo,mat,x,y,z,sx=1,sy=1,sz=1,rx=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.x=rx;m.castShadow=true;return m};
-  const ball=new THREE.SphereGeometry(1,12,8),cone=new THREE.ConeGeometry(1,1,8),bone=new THREE.CylinderGeometry(1,1,1,6);
-  g.add(part(ball,skin,0,0,0,.95,.85,2.3),part(ball,belly,0,-.25,.2,.8,.65,1.9));
-  // neck and head, facing +z
-  g.add(part(cone,skin,0,.7,2.6,.5,1.9,.5,1.1),part(ball,skin,0,1.25,3.6,.45,.4,.75),part(ball,skin,0,1.05,4.15,.3,.2,.5));
-  [-1,1].forEach(s=>{g.add(part(cone,horn,s*.22,1.65,3.25,.08,.6,.08,-.9),part(ball,eye,s*.3,1.38,3.9,.07,.07,.07))});
-  // tail: a chain that sways, thinning to the tip
-  const tail=[];let at=g;[[.55,1.1],[.42,1],[.3,.95],[.18,.9],[.08,.8]].forEach(([r,l],i)=>{
-    const seg=new THREE.Group();seg.position.z=i?-tail[i-1].l:-1.9;at.add(seg);
-    const m=part(cone,i===4?horn:skin,0,0,-l/2,r,l,r,-Math.PI/2);seg.add(m);seg.l=l;tail.push(seg);at=seg});
-  // wings: a membrane fanned from the shoulder, with a bone along the leading edge
-  const pts=[[0,0],[2.2,1.3],[4.6,.6],[5.4,-1.1],[3.8,-1.4],[2.6,-2.3],[1.2,-1.6],[0,-1.5]],P=[];
-  for(let k=1;k<pts.length-1;k++)P.push(0,0,0,pts[k][0],0,pts[k][1],pts[k+1][0],0,pts[k+1][1]);
-  const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));wg.computeVertexNormals();
-  const wings=[-1,1].map(s=>{const w=new THREE.Group();w.position.set(s*.6,.55,1);w.scale.x=s;const m=new THREE.Mesh(wg,wingM);m.castShadow=true;w.add(m);
-    const lead=part(bone,skin,1.1,0,.65,.07,2.5,.07);lead.rotation.z=-Math.PI/2+.53;w.add(lead);
-    const tip=part(bone,skin,3.4,0,.95,.06,2.6,.06);tip.rotation.z=-Math.PI/2-.26;w.add(tip);g.add(w);return w});
-  // hind legs with claws, reaching down for the corpse; small front legs
-  [-1,1].forEach(s=>{g.add(part(bone,skin,s*.5,-.95,-.5,.16,1.1,.16,.3),part(cone,horn,s*.5,-1.55,-.3,.12,.3,.12,Math.PI),part(bone,skin,s*.35,-.7,1.3,.09,.7,.09,-.4))});
+  const g=new THREE.Group(),SKIN=new THREE.Color('#6a1c15').convertSRGBToLinear(),BACK=new THREE.Color('#3e0f0b').convertSRGBToLinear(),
+    BELLY=new THREE.Color('#a87d4a').convertSRGBToLinear(),
+    skin=std('#ffffff',{roughness:.6,metalness:.05,vertexColors:true}),dark=std('#3a0f0b',{roughness:.7}),
+    memb=std('#6e2219',{roughness:.9,side:THREE.DoubleSide}),
+    horn=std('#d6c7a2',{roughness:.5}),eye=std('#ffd23a',{emissive:lin('#ff8a00'),emissiveIntensity:2});
+  const _a=new THREE.Vector3(),_n=new THREE.Vector3(),_c=new THREE.Color();
+  // colours a skin shape by which way each point faces: dark along the back, pale belly plates underneath
+  const tint=geo=>{geo.computeVertexNormals();const n=geo.attributes.normal,col=new Float32Array(n.count*3);
+    for(let i=0;i<n.count;i++){const y=n.getY(i),b=Math.min(1,Math.max(0,(-y-.3)/.25)),d=Math.min(1,Math.max(0,(y-.3)/.5));
+      _c.copy(SKIN).lerp(BACK,d).lerp(BELLY,b);col.set([_c.r,_c.g,_c.b],i*3)}
+    geo.setAttribute('color',new THREE.BufferAttribute(col,3));return geo};
+  const ball=tint(new THREE.SphereGeometry(1,18,12)),plain=new THREE.SphereGeometry(1,14,10),cone=new THREE.ConeGeometry(1,1,10),
+    limbG=new THREE.CylinderGeometry(.55,1,1,8).translate(0,.5,0),limb=tint(limbG.clone()),spike=new THREE.ConeGeometry(1,1,4);
+  const UP=new THREE.Vector3(0,1,0);
+  const part=(geo,mat,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(rx,ry,rz);m.castShadow=true;return m};
+  // a tapered limb or bone from a to b, thick end at a
+  const bone=(a,b,r,mat=skin)=>{const m=new THREE.Mesh(mat===skin?limb:limbG,mat);m.position.copy(a);_a.subVectors(b,a);m.scale.set(r,_a.length(),r);m.quaternion.setFromUnitVectors(UP,_a.normalize());m.castShadow=true;return m};
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  // a smooth tube through the points, its radius eased between the given ones
+  const tube=(pts,radii,seg=32,rad=14)=>{const curve=new THREE.CatmullRomCurve3(pts),geo=new THREE.TubeGeometry(curve,seg,1,rad,false),p=geo.attributes.position;
+    for(let i=0;i<=seg;i++){const u=i/seg*(radii.length-1),f=Math.floor(Math.min(u,radii.length-1.001)),t=u-f,e=t*t*(3-2*t),r=radii[f]+(radii[f+1]-radii[f])*e,c=curve.getPointAt(i/seg);
+      for(let j=0;j<=rad;j++){const k=i*(rad+1)+j;_a.fromBufferAttribute(p,k).sub(c).multiplyScalar(r).add(c);p.setXYZ(k,_a.x,_a.y,_a.z)}}
+    const m=new THREE.Mesh(tint(geo),skin);m.castShadow=true;return m};
+  // body and neck in one sweep, from the hips up to the back of the head
+  g.add(tube([V(0,0,-2.05),V(0,.02,-1),V(0,.08,.3),V(0,.22,1.35),V(0,.62,2.25),V(0,1.12,2.95),V(0,1.62,3.5)],[.58,.76,.92,.9,.56,.42,.33]),
+    part(ball,skin,0,0,-2.05,.58,.58,.58));
+  // head: skull, long snout, open lower jaw, brow ridges, eyes, nostrils, teeth and swept-back horns
+  g.add(part(ball,skin,0,1.75,3.75,.38,.33,.52),part(ball,skin,0,1.66,4.3,.25,.19,.55,.12),
+    part(plain,dark,0,1.43,4.18,.21,.09,.5,.35),part(plain,dark,0,1.6,4.25,.2,.1,.45));
+  [-1,1].forEach(s=>{
+    g.add(part(ball,skin,s*.2,1.92,3.95,.13,.08,.28,-.2),part(plain,eye,s*.25,1.82,3.98,.065,.06,.09),
+      part(plain,dark,s*.09,1.75,4.68,.04,.03,.05),
+      bone(V(s*.18,1.95,3.6),V(s*.28,2.1,3.15),.075,horn),bone(V(s*.28,2.1,3.15),V(s*.32,2.32,2.75),.045,horn),
+      bone(V(s*.3,1.72,3.55),V(s*.5,1.72,3.2),.04,horn));
+    [4.45,4.65].forEach(z=>g.add(part(cone,horn,s*.15,1.5,z,.025,.1,.025,Math.PI)));
+  });
+  // spines down the neck and back
+  [[1.98,3.45,.1],[1.72,3.05,.12],[1.4,2.62,.14],[1.12,2.15,.15],[.98,1.4,.18],[1.02,.7,.2],[.98,0,.19],[.8,-.7,.17],[.66,-1.4,.15]]
+    .forEach(([y,z,h])=>g.add(part(spike,dark,0,y+h*.4,z,h*.3,h*1.6,h*.7,-.5)));
+  // tail: a chain that sways, thinning to a spade at the tip
+  const tail=[];let at=g;const TR=[.58,.46,.36,.27,.19,.12,.06];[1.15,1.1,1.05,1,.95,.9].forEach((l,i)=>{
+    const seg=new THREE.Group();seg.position.z=i?-tail[i-1].l:-2.05;at.add(seg);
+    seg.add(part(ball,skin,0,0,0,TR[i],TR[i],TR[i]),tube([V(0,0,0),V(0,0,-l/2),V(0,0,-l)],[TR[i],(TR[i]+TR[i+1])/2,TR[i+1]],6,12),part(spike,dark,0,TR[i]*.95,-l/2,TR[i]*.2,TR[i]*.9,TR[i]*.4,-.6));
+    seg.l=l;tail.push(seg);at=seg});
+  at.add(part(spike,dark,0,0,-.35,.38,.05,.55,0,Math.PI/4));
+  // hind legs: heavy thighs, shins reaching down, three hooked claws each; small front legs tucked up
+  [-1,1].forEach(s=>{
+    g.add(part(ball,skin,s*.62,-.3,-.7,.42,.62,.7,.35));
+    const knee=V(s*.72,-.85,-.25),ankle=V(s*.5,-1.35,-.6),foot=V(s*.42,-1.6,-.35);
+    g.add(bone(V(s*.65,-.45,-.7),knee,.26),bone(knee,ankle,.18),bone(ankle,foot,.13));
+    [-.35,0,.35].forEach(a=>{const t=V(foot.x+Math.sin(a)*.22,foot.y-.12,foot.z+Math.cos(a)*.22);g.add(bone(foot,t,.06),bone(t,V(t.x,t.y-.18,t.z-.02),.04,horn))});
+    const el=V(s*.6,-.75,1.55),wr=V(s*.42,-.75,1.95);
+    g.add(bone(V(s*.5,-.35,1.25),el,.14),bone(el,wr,.09));
+    [-.4,0,.4].forEach(a=>g.add(bone(wr,V(wr.x+Math.sin(a)*.12,wr.y-.12,wr.z+.12),.035,horn)));
+  });
+  // wings: shoulder, elbow and wrist joints with four long fingers; the membrane between them is rebuilt every
+  // frame from where the bones are, so it stretches and sags as the wing beats and folds
+  const WS=1.2,FING=[V(2.7,-.1,-.45),V(2.1,-.15,-1.9),V(1.1,-.2,-2.75),V(-.35,-.25,-2.85)].map(v=>v.multiplyScalar(WS)),SC=5;
+  const wings=[-1,1].map(s=>{
+    const root=new THREE.Group();root.position.set(s*.55,.62,.95);root.scale.x=s;g.add(root);
+    const sh=new THREE.Group(),el=new THREE.Group(),wr=new THREE.Group();el.position.set(1.55,.35,.45).multiplyScalar(WS);wr.position.set(1.7,-.05,-.35).multiplyScalar(WS);
+    root.add(sh);sh.add(el);el.add(wr);
+    sh.add(bone(V(0,0,0),el.position,.2),part(ball,skin,.15,0,0,.3,.28,.36));
+    el.add(bone(V(0,0,0),wr.position,.13),part(ball,skin,0,0,0,.16,.16,.16));
+    wr.add(part(ball,skin,0,0,0,.13,.13,.13));
+    wr.add(bone(V(0,0,0),V(.25,.08,.45),.06),part(cone,horn,.3,.1,.55,.04,.16,.04,1.2));
+    FING.forEach((t,i)=>{wr.add(bone(V(0,0,0),t,i?.075:.09,dark),part(cone,horn,t.x,t.y,t.z,.035,.18,.035,-1.4))});
+    const body=[V(-.2,-.6,-2.5),V(-.25,-.45,-1.3)]; // where the membrane joins the flank, behind the shoulder
+    // panels: one between each pair of fingers, and the inner one from the arm and last finger to the flank
+    const nV=3*(4+SC)+(7+SC),pos=new Float32Array(nV*3),idx=[];
+    const fan=(start,n)=>{for(let k=0;k<n;k++)idx.push(start,start+1+k,start+1+(k+1)%n)};
+    let o=0;for(let p=0;p<3;p++){fan(o,3+SC);o+=4+SC}fan(o,6+SC);
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setIndex(idx);
+    const mesh=new THREE.Mesh(geo,memb);mesh.castShadow=true;mesh.frustumCulled=false;root.add(mesh);
+    return {root,sh,el,wr,geo,pos,body}});
+  const mE=new THREE.Matrix4(),mW=new THREE.Matrix4(),S=V(0,0,0),E=V(0,0,0),Wp=V(0,0,0),tips=FING.map(()=>V(0,0,0)),
+    tc=V(0,0,0),_p=V(0,0,0),_in=V(0,0,0);
+  let W,k;
+  const put=v=>{W.pos[k++]=v.x;W.pos[k++]=v.y;W.pos[k++]=v.z};
+  // one panel: a centre point, sagging a little, then its outline; the trailing edge from a to b is scalloped in
+  const panel=(before,a,b,after,sag)=>{
+    tc.set(0,0,0);[...before,a,b,...after].forEach(v=>tc.add(v));tc.divideScalar(before.length+after.length+2);
+    const len=a.distanceTo(b);_p.copy(tc);_p.y-=len*.06;put(_p);before.forEach(put);put(a);
+    for(let i=1;i<=SC;i++){const t=i/(SC+1);_p.copy(a).lerp(b,t);_in.subVectors(tc,_p).normalize();_p.addScaledVector(_in,len*sag*Math.sin(Math.PI*t));put(_p)}
+    put(b);after.forEach(put)};
+  // flap: the beat, positive up; fold: 0 spread to 1 swept back
+  function pose(flap,fold=0){
+    wings.forEach(w=>{
+      w.sh.rotation.set(0,fold*.35,flap);w.el.rotation.set(0,fold*.9+Math.max(0,flap)*.3,-flap*.35);w.wr.rotation.set(0,fold*1.1,-flap*.3);
+      w.sh.updateMatrix();w.el.updateMatrix();w.wr.updateMatrix();
+      mE.multiplyMatrices(w.sh.matrix,w.el.matrix);mW.multiplyMatrices(mE,w.wr.matrix);
+      S.set(0,0,0);E.set(0,0,0).applyMatrix4(mE);Wp.set(0,0,0).applyMatrix4(mW);FING.forEach((t,i)=>tips[i].copy(t).applyMatrix4(mW));
+      W=w;k=0;
+      for(let p=0;p<3;p++)panel([Wp],tips[p],tips[p+1],[],.16);
+      panel([S,E,Wp],tips[3],w.body[0],[w.body[1]],.12);
+      w.geo.attributes.position.needsUpdate=true;w.geo.computeVertexNormals();
+    });
+  }
   g.scale.setScalar(1.1);g.visible=false;scene.add(g);
-  return {g,tail,wings};
+  return {g,tail,pose};
 })();
 const CLAW=new THREE.Vector3(0,-1.75,-.4),_dp=new THREE.Vector3(),_dl=new THREE.Vector3(),_dt=new THREE.Vector3();
 // at release: does a dragon come for this corpse? It starts ahead of the corpse, off to one side and high up
@@ -1795,7 +1896,7 @@ function dragonTick(dt,t){
   }
   D.g.position.copy(d.pos);
   _dp.subVectors(d.pos,was);if(_dp.lengthSq()>1e-6){_dp.add(d.pos);D.g.lookAt(_dp)}
-  D.wings.forEach(w=>w.rotation.z=flap);
+  D.pose(flap,d.state==='dive'?.5:0); // wings swept back in the dive
   D.tail.forEach((s,i)=>{s.rotation.y=Math.sin(t*3-i*.8)*.18;s.rotation.x=.08*i});
 }
 
