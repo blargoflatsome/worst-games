@@ -24,8 +24,6 @@ Backyard games made into browser games. Each game lives in its own folder (`baby
   features only with a fallback. Keep its note in replies to a line.
 - **Checking work:** no automated tests yet; check in headless Chromium at desktop and phone width (CODING_STANDARDS
   §10) and say what was and wasn't checked.
-- **User-started skills only:** `/grill-with-docs` (terms to the game's `GLOSSARY.md`; decisions to its SPEC and
-  DECISIONS.md, not `docs/adr/`).
 - **Git:** a branch per change; merge to `main` only when the user says to.
 - Update `PROGRESS.md` at the end of each session; keep it to the current state.
 - Confirm before deleting or renaming a game, its pages or images.
