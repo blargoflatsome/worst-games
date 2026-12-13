@@ -90,3 +90,16 @@ decisions at the end.
   along the battlements. Head spikes 13.4 m out, just in front of the wall, from 3.3 m either side of the track.
   The city: about 100 timber-framed houses (instanced) and a church with a slate spire behind, none within 2.5 m
   of a tower, none on the open ground around the towers or on the back towers' noble ground.
+- 2026-12-12: About the near tower's stair turret, with a screenshot crossing it out: "get rid of the thing I crossed
+  out in this image" (user); the door at the top facing the catapult stays. Replaced by a wooden trapdoor in the
+  battlements at the back of the top, its lid standing open towards the catapult, which the nobles climb out of
+  (Claude's call); "trapdoor is fine" (user).
+- 2026-12-12: "can we add Wind Resistance as a mechanic to help make the physics more interesting? Each Round the
+  wind changes direction or is calm at random and the direction impacts how the corpses angle or if its straight on
+  at the catapult it adds resistance to distance. If its raining the bodies are heavier so they require more power
+  to arc? A wind direction arrow would show on the left side of the screen and the banners would animate blowing
+  in that direction. Rain would have just show rain coming down." (user) Answers (user): each round picks calm,
+  light or strong at random, from a random direction; strong can push a corpse about one tower-width off its line,
+  light about half that; the arrow's size shows the strength; rain is picked each round with the wind, about 1
+  round in 4, and in rain the corpses need about 10% more power to reach the same tower; Easy is always calm (no
+  wind, no rain), Normal and Hard have both. Claude's calls in SPEC §6 (Wind and rain).

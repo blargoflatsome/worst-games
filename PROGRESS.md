@@ -51,6 +51,10 @@ Current state only. Update at the end of every session.
   it); three groans in turn with longer pauses; low power falls short of the wall (a speed curve, see SPEC §8);
   the near tower's door faces the catapult; nobles at 85%; head spikes just in front of the wall; a medieval city
   with a church behind the castle.
+- **Trapdoor, wind and rain** (2026-12-12, same branch, not merged): the near tower's stair turret is gone; nobles
+  climb out of a trapdoor at the back of its top. Each round picks calm, light or strong wind from a random
+  direction, and rain about 1 round in 4 (never on Easy): the wind pushes flying corpses, rain makes them need
+  about 10% more power; a wind arrow on the left, flags and smoke blow with it, rain falls (SPEC §6).
 - **Next:** the user plays it and tunes the feel (SPEC §13), including how floppy the corpses are and the camera and
   nobles' timing; then flavour (calls, taglines, winner lines, skulls on the wall) in the user's words.
 - Noticed, not fixed: the HUD's name pill wraps a short name at 360 px; before the first launch the hint covers

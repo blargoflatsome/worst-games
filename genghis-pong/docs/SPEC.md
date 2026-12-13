@@ -99,7 +99,8 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   and above the catapult, about 26 m up (user); there is no strip of sky any more. (Claude's call)
 - **Doors for the nobles** (§5). (user, 2026-12-12) The near tower has a door at the top, **facing the catapult**
   (user, 2026-12-12); the back towers have a door at the foot, on the ground behind the wall. (Claude's call: the
-  near tower's door is in a small stone stair turret on the back of its top; the back towers' doors face out to
+  near tower's door is a wooden trapdoor in the battlements at the back of its top, its lid standing open towards
+  the catapult, and the nobles climb up out of it (user, 2026-12-12: no stair turret; a trapdoor is fine); the back towers' doors face out to
   the side, where they show over the wall. Neither door touches the physics, so the towers play as before.)
 
 ## 5. The corpses
@@ -126,7 +127,8 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 ### Sick nobles
 - **When a corpse scores, 1 to 3 nobles come out, stagger and vomit, then collapse and lie there for the rest of
   the turn.** Corpses can knock into them. (user, 2026-12-12)
-  - **Near tower:** they come out of a door at the top and stagger along the battlements. (user)
+  - **Near tower:** they come out of a door at the top and stagger along the battlements. (user) (Claude's call:
+    they climb up out of the trapdoor, §4)
   - **Back towers:** they come out of a door at the tower's foot. (user)
 - (Claude's calls, for the user to tune) They wear noble clothing: a rich robe in one of a few deep colours with a
   gold belt and chain, a velvet cap, pale hose, no wounds, eyes open. **A little smaller than the corpses.** (user,
@@ -153,6 +155,25 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - Players type their names, 1 to 6 (one player is practice). (user, 2026-12-12)
 - **Difficulty:** Easy, Normal or Hard (§5). (user) Default Normal. (Claude's call)
 - **Target: always 6 points**; it can't be changed. (user, 2026-12-12)
+
+### Wind and rain
+- **Wind** is a mechanic that makes the physics more interesting. (user, 2026-12-12) **Each round** the weather is
+  picked at random: **calm, light or strong wind, from a random direction**. (user) A side wind pushes a flying
+  corpse off its line: **strong about one tower-width, light about half that**. (user) Wind **straight on at the
+  catapult resists, so the corpse goes less far**. (user) (Claude's calls: a tailwind adds distance the same way a
+  headwind takes it away; the wind is a force on the flying corpse, a share of its weight, like the live-corpse
+  drift: 20% strong, 10% light; calm, light and strong are equally likely)
+- **Rain**, picked each round with the wind, **about 1 round in 4**. (user) In rain the corpses are **heavier, so
+  they need about 10% more power to reach the same tower**. (user) (Claude's call: a little extra pull down on a
+  flying corpse, 6% of its weight)
+- **Difficulty:** Easy is always calm, with no wind and no rain; Normal and Hard have both. (user)
+- A tiebreak round picks its weather like any round. (Claude's call)
+- How it shows: a **wind arrow on the left of the screen**, its size showing the strength (user); the camp's and
+  towers' **banners blow in the wind's direction** (user); in rain, **rain falls** (user). (Claude's calls: the
+  arrow shows the wind as seen from the catapult, with a word under it (Calm, Light wind, Strong wind, and Rain
+  in rain) and a screen-reader text, and screen readers are told the weather when a round starts; the smoke
+  drifts with the wind too; rain falls as streaks all around the view and the light is a little dimmer; with
+  reduced motion the arrow doesn't move and the rain streaks stand still)
 
 ### Turns
 - Each player launches **3 corpses** a turn. (user)
@@ -208,9 +229,9 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 
 ## 9. Screens
 - **Setup:** the logo in the logo's lettering, the rules in the user's words, players, difficulty (Easy, Normal,
-  Hard, with a line saying what each means), Sound, and a Start button.
-- **Playing:** the current player, how many of their 3 corpses are left, a scoreboard button, and a settings
-  button. **The scoreboard is a menu you open and close**, so it's not in the way of the view. (user, 2026-12-12)
+  Hard, with a line saying what each means, wind and rain included), Sound, and a Start button.
+- **Playing:** the current player, how many of their 3 corpses are left, the wind arrow (§6), a scoreboard button,
+  and a settings button. **The scoreboard is a menu you open and close**, so it's not in the way of the view. (user, 2026-12-12)
   (Claude's call: closed by default and between turns; a Scores button top right opens every player's score and
   the target over the view; the button again or Escape closes it) The head spikes (§4) show the points; there is no big points call. Screen
   readers are still told each score. (user, 2026-12-12)
@@ -243,5 +264,6 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 1. **Feel** (§4, §5, §8): distances, catapult power, live-corpse drift and how easily limbs come off need the user
    to play and tune them.
 2. **Tiebreak** (§6): the highest score wins, with tiebreak turns for a tie. Confirm.
-3. **Camera and nobles** (§4, §5): how close the follow camera sits, how long it holds on the tower, how long the
+3. **Wind and rain** (§6): how strong the wind feels, and whether the rain's extra weight is about 10% more power.
+4. **Camera and nobles** (§4, §5): how close the follow camera sits, how long it holds on the tower, how long the
    nobles take, and the near tower's nobles climbing over the merlons need the user to see them in play.

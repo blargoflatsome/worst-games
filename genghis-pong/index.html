@@ -87,6 +87,14 @@ fieldset.opt legend{float:left;width:100%;padding:0;margin-bottom:8px}
 #board .row span:last-child{font-variant-numeric:tabular-nums;flex:none}
 #board em{font-style:normal;color:var(--orange)}
 #board .to{color:var(--muted);font-size:12px;padding:2px 6px 0}
+/* the wind arrow (SPEC §6): on the left, the wind as seen from the catapult; its size shows the strength */
+#wind{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:38%;width:84px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;text-align:center;font-weight:900;font-size:13px;line-height:1.2;pointer-events:none}
+#windDial{width:48px;height:48px;transition:transform .6s}
+#windDial svg{display:block;width:48px;height:48px;animation:blow 1.1s ease-in-out infinite alternate}
+@keyframes blow{to{transform:translateY(-5px)}}
+#wind.calm #windDial{display:none}
+#rainWord{color:#9fd0ff}
+@media (max-width:640px){#wind{top:auto;bottom:max(96px,calc(env(safe-area-inset-bottom,0px) + 96px))}}
 #gear{flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0}
 #hint{position:fixed;left:50%;transform:translateX(-50%);top:max(112px,calc(env(safe-area-inset-top,0px) + 112px));background:#18171be6;color:#fff;font-weight:800;padding:10px 16px;border-radius:12px;font-size:15px;text-align:center;width:max-content;max-width:calc(100% - 32px);pointer-events:none}
 #meter{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(90px,calc(env(safe-area-inset-bottom,0px) + 90px));width:16px;height:34vh;max-height:240px;border-radius:10px;background:#ffffffb0;overflow:hidden;box-shadow:0 2px 8px #0003;pointer-events:none}
@@ -115,7 +123,7 @@ dialog h2{margin:0 0 8px;font-size:26px;line-height:1.15;overflow-wrap:anywhere;
 #menu{align-items:flex-end}
 #menu .card{width:100%;max-height:78%;padding:18px}
 }
-@media (prefers-reduced-motion:reduce){#alive.pulse{animation:none}}
+@media (prefers-reduced-motion:reduce){#alive.pulse,#windDial svg{animation:none}#windDial{transition:none}}
 </style>
 </head>
 <body>
@@ -130,6 +138,7 @@ dialog h2{margin:0 0 8px;font-size:26px;line-height:1.15;overflow-wrap:anywhere;
     <button class="pill" id="gear" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f4f1ea" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
   </div>
 </div>
+<div id="wind" class="pill" role="img" hidden><div id="windDial"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44V18" stroke="#f5e663" stroke-width="6" stroke-linecap="round"/><path d="M24 3 10 21h28z" fill="#f5e663"/></svg></div><span id="windWord"></span><span id="rainWord" hidden></span></div>
 <div id="hint" hidden>Press on the field, pull down to load the catapult and let go to launch. Pull farther to launch farther; pull left or right to aim.</div>
 <div id="meter" hidden><i></i></div>
 <div id="pull" hidden></div>
@@ -193,7 +202,10 @@ const MSG={
   lateIn:'Late in!',allIn:'All three in',eachTower:'One in each tower',
   winner:n=>n+' wins',corpsesLeft:n=>n+' corpses left',alive:'This corpse is alive',
   round:r=>`Round ${r} · first to ${TARGET}`,tbBoard:'Tiebreak · most points',
-  diff:{easy:'No live corpses.',normal:'Now and then a corpse is still alive.',hard:'Every corpse is alive.'},
+  diff:{easy:'No live corpses. No wind or rain.',normal:'Now and then a corpse is still alive. Wind, and sometimes rain.',hard:'Every corpse is alive. Wind, and sometimes rain.'},
+  wind:{calm:'Calm',light:'Light wind',strong:'Strong wind'},rain:'Rain',
+  windWay:['towards the castle','towards the castle and right','to the right','towards you and right','towards you','towards you and left','to the left','towards the castle and left'],
+  weather:(kind,way,rain)=>(kind==='calm'?'Calm':`${kind==='strong'?'Strong':'Light'} wind blowing ${way}`)+(rain?', and rain':''),
   noPlayers:'Add at least one player.',playerName:i=>`Player ${i} name`,remove:n=>'Remove '+n,
   said:(name,pts,score)=>`${name}: ${pts===1?'1 point':pts+' points'}, ${score} in all`
 };
@@ -224,7 +236,7 @@ function speckle(g,w,h,n,cols,size){for(let i=0;i<n;i++){g.fillStyle=pick(cols);
 const SCENE_T={value:0}; // seconds, for the grass sway
 scene.background=tex(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2a64b8');gr.addColorStop(.45,'#7fb6e6');gr.addColorStop(.8,'#f3d9a8');gr.addColorStop(1,'#ffc98a');g.fillStyle=gr;g.fillRect(0,0,w,h)});
 scene.fog=new THREE.Fog(lin('#cfdcc8'),140,420);
-scene.add(new THREE.HemisphereLight(lin('#ffe8c4'),lin('#4f7a2c'),.8));
+const hemi=new THREE.HemisphereLight(lin('#ffe8c4'),lin('#4f7a2c'),.8);scene.add(hemi);
 const sun=new THREE.DirectionalLight(lin('#ffcf8f'),2.9);sun.position.set(-42,34,22);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-38,right:38,top:40,bottom:-40,near:5,far:160});sun.shadow.bias=-.0005;
 sun.target.position.set(0,0,-18);scene.add(sun,sun.target);
@@ -258,7 +270,7 @@ const ground=new CANNON.Body({mass:0,material:M.ground});ground.addShape(new CAN
 
 // flags that wave in the wind (the towers' banners and the camp's)
 const flags=[];
-function waveFlags(t){flags.forEach((f,i)=>{const p=f.geometry.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k);p.setZ(k,Math.sin(t*4+x*3+i)*.08*(x+.65)*f.wave)}p.needsUpdate=true})}
+function waveFlags(t){const W=weather.kind,amp=W==='strong'?1.5:W==='light'?1:.5,sp=W==='strong'?7:W==='light'?4.5:2.5;flags.forEach((f,i)=>{const p=f.geometry.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k);p.setZ(k,Math.sin(t*sp+x*3+i)*.08*(x+.65)*f.wave*amp)}p.needsUpdate=true})}
 /* ---------- wall and towers (SPEC §4) ---------- */
 // sizes in metres; numbers to tune (Claude's call)
 const WALL={z:-16,thick:2,h:4.5,half:60,merlon:[1.2,1,1.4],gap:2.2,spike:{r:.09,h:.7}};
@@ -306,19 +318,19 @@ function buildTower(T,i){
   // a red banner on each tower
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.2,6),std('#3b2a1a'));pole.position.set(-TOWER.rOut+.25,TOWER.h+1.6,-.3);g.add(pole);
   const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.8,6,1),std('#c41e24',{side:THREE.DoubleSide,roughness:.9}));flag.position.set(-TOWER.rOut+.25+.66,TOWER.h+2.75,-.3);g.add(flag);flag.wave=1;flags.push(flag);
-  // the nobles' door (SPEC §4): near tower, a stair turret on the back of the top, out over the wall between two
-  // merlons, its door facing the catapult and opening onto the battlements; back towers, a door at the foot facing
-  // out to the side. Neither touches the physics.
+  // the nobles' door (SPEC §4): near tower, a wooden trapdoor in the battlements at the back of the top, its lid
+  // standing open towards the catapult; back towers, a door at the foot facing out to the side. Neither touches
+  // the physics.
   const put=(m,x,y,z)=>{m.position.set(x,y,z);return m}; // (at() is defined further down)
   const doorMat=std('#4a2c18',{roughness:.9}),ironM=std('#2c2c30',{metalness:.6,roughness:.5});
   if(i===0){
-    const x=1.05,z=-2.6,ring=(TOWER.rIn+TOWER.rOut)/2,wz=-Math.sqrt(ring*ring-x*x); // turret centre; where its door meets the walk
-    const tu=new THREE.Mesh(new THREE.BoxGeometry(1,3.4,.8),stoneMat(.5,1));tu.position.set(x,TOWER.h+.5,z);tu.castShadow=tu.receiveShadow=true;g.add(tu);
-    const corbel=new THREE.Mesh(new THREE.CylinderGeometry(.62,.15,1.1,4),stoneMat(.4,.4));corbel.rotation.y=Math.PI/4;corbel.position.set(x,TOWER.h-1.75,z);g.add(corbel);
-    const roof=new THREE.Mesh(new THREE.ConeGeometry(.85,1,4),std('#5a3a2a'));roof.rotation.y=Math.PI/4;roof.position.set(x,TOWER.h+2.7,z);roof.castShadow=true;g.add(roof);
-    const d=new THREE.Mesh(new THREE.BoxGeometry(.52,1.5,.06),doorMat);d.position.set(x,TOWER.h+.75,z+.41);g.add(d);
-    for(const y of [.4,1.1])g.add(put(new THREE.Mesh(new THREE.BoxGeometry(.5,.05,.07),ironM),x,TOWER.h+y,z+.43));
-    T.door={top:true,x,z:z+.4,wz,a:Math.atan2(x,wz)};
+    const a=Math.PI*7/8,ring=(TOWER.rIn+TOWER.rOut)/2,x=Math.sin(a)*ring,z=Math.cos(a)*ring; // between two merlons
+    const hatch=new THREE.Group();hatch.position.set(x,TOWER.h,z);hatch.rotation.y=a;g.add(hatch);
+    hatch.add(put(new THREE.Mesh(new THREE.BoxGeometry(.5,.03,.48),std('#120c08')),0,.01,0)); // the dark opening
+    const lid=new THREE.Group();lid.position.set(0,.02,.24);lid.rotation.x=.3;hatch.add(lid); // the lid, open, hinged at the outer edge
+    const board=put(new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.05),doorMat),0,.25,0);board.castShadow=true;lid.add(board);
+    for(const y of [.12,.38])lid.add(put(new THREE.Mesh(new THREE.BoxGeometry(.52,.05,.07),ironM),0,y,-.01));
+    T.door={top:true,a,x,z};
   }else{
     const a=Math.sign(T.x)*Math.PI*.4,r=TOWER.rOut*1.05,dg=new THREE.Group();dg.position.set(Math.sin(a)*r,0,Math.cos(a)*r);dg.rotation.y=a;g.add(dg);
     dg.add(put(new THREE.Mesh(new THREE.BoxGeometry(.95,1.6,.12),doorMat),0,.8,0));
@@ -471,6 +483,8 @@ function banner(x,z,h,c){
 }
 [[-10.5,3.5,2,.5],[-15,1,2.4,.2],[-13,7,1.8,.9],[11,3,2.2,-.4],[15.5,6,2,-.7]].forEach(a=>ger(...a));
 [[-7.5,1.5,'#c41e24'],[-12,-1.5,'#2f5fa8'],[8,1,'#c41e24'],[13,-.5,'#e0a21c']].forEach(([x,z,c])=>banner(x,z,4.2,c));
+// each flag hangs from a pivot at its pole, so it can turn to blow with the wind
+flags.forEach(f=>{const p=new THREE.Group();p.position.copy(f.position);p.position.x-=.66;f.parent.add(p);p.add(f);f.position.set(.66,0,0);f.pivot=p});
 const FIRE={x:-5.5,z:3.5};
 const fire=new THREE.Group();fire.position.set(FIRE.x,0,FIRE.z);scene.add(fire);
 for(let k=0;k<4;k++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,1.1,6),std('#4a2f1a'));l.rotation.z=Math.PI/2;l.rotation.y=k*Math.PI/4;l.position.y=.1;l.castShadow=true;fire.add(l)}
@@ -484,18 +498,53 @@ const SMOKE=[ // behind the castle: thick dark columns; the campfire: a thin pal
  {x:23,z:-50,col:'#353130',n:18,life:9,rise:2.6,size:[3,12],op:.8},
  {x:FIRE.x,z:FIRE.z,col:'#c9c3bb',n:16,life:4.5,rise:1.6,size:[.5,3.2],op:.6,y:.8}
 ];
-const WIND=1.1;
+const windNow={x:1.1,z:0}; // the smoke's drift, easing towards the weather's wind
 SMOKE.forEach(E=>{E.puffs=[...Array(E.n)].map((_,k)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,color:lin(E.col),transparent:true,depthWrite:false}));s.age=k/E.n*E.life;s.rot=rand(0,6.3);scene.add(s);return s})});
 function sceneryTick(dt,t){
   SCENE_T.value=t;waveFlags(t);
+  const e=Math.min(1,dt*.8),wt=weather.kind==='calm'?[.3,0]:[weather.v.x*weather.push,weather.v.z*weather.push];windNow.x+=(wt[0]-windNow.x)*e;windNow.z+=(wt[1]-windNow.z)*e;
+  const fy=weather.kind==='calm'?0:Math.atan2(-weather.v.z,weather.v.x);
+  flags.forEach(f=>{let d=fy-f.pivot.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));f.pivot.rotation.y+=d*Math.min(1,dt*2)});
+  rainTick(dt);
   clouds.forEach(c=>{c.position.x+=dt*1.6;if(c.position.x>340)c.position.x=-340});
   flames.forEach((f,k)=>{const s=1+.25*Math.sin(t*17+k*2)+.15*Math.sin(t*29+k);f.scale.set(1,s,1);f.position.y=(.5-k*.05)*s});
   for(const E of SMOKE)for(const s of E.puffs){
     s.age+=dt;if(s.age>E.life){s.age-=E.life;s.ox=rand(-.5,.5);s.oz=rand(-.5,.5)}
     const a=s.age/E.life,sz=E.size[0]+(E.size[1]-E.size[0])*Math.sqrt(a);
-    s.position.set(E.x+(s.ox||0)*E.size[0]+WIND*s.age*(.4+a),(E.y||1)+E.rise*s.age,E.z+(s.oz||0)*E.size[0]);
+    s.position.set(E.x+(s.ox||0)*E.size[0]+windNow.x*s.age*(.4+a),(E.y||1)+E.rise*s.age,E.z+(s.oz||0)*E.size[0]+windNow.z*s.age*(.4+a));
     s.scale.set(sz,sz,1);s.material.rotation=s.rot+a;s.material.opacity=E.op*Math.min(1,a*6)*(1-a)}
 }
+
+/* ---------- wind and rain (SPEC §6) ----------
+   Picked each round: calm, light or strong wind from a random direction, and rain about 1 round in 4; Easy is
+   always calm. The wind is a force on a flying corpse, a share of its weight; rain pulls it down a little more.
+   dir is the way the wind blows as seen from the catapult, clockwise from straight towards the castle. Numbers are
+   Claude's calls, for the user to tune. */
+const WEATHER={share:{calm:0,light:.1,strong:.2},size:{light:.65,strong:1},smoke:{light:1.1,strong:2.4},rain:1/4,rainPull:.06,dim:.6};
+const weather={kind:'calm',dir:0,rain:false,round:-1,share:0,push:0,v:new THREE.Vector3()};
+const RAIN={n:2600,box:[30,22,30],fall:24,len:1.6};
+const rainGeo=new THREE.BufferGeometry(),rainPos=new Float32Array(RAIN.n*6),rainDrops=[...Array(RAIN.n)].map(()=>[rand(-1,1)*RAIN.box[0],rand(-1,1)*RAIN.box[1],rand(-1,1)*RAIN.box[2]]);
+rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
+const rainMesh=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:lin('#e4ecf5'),transparent:true,opacity:.75,depthWrite:false}));rainMesh.frustumCulled=false;rainMesh.visible=false;scene.add(rainMesh);
+const sunI=sun.intensity,hemiI=hemi.intensity;
+// streaks around the camera, slanted by the wind; with reduced motion they stand still
+function rainTick(dt){
+  if(!rainMesh.visible)return;
+  rainMesh.position.copy(camera.position);const move=calm()?0:dt,sx=weather.v.x*weather.share*4,sz=weather.v.z*weather.share*4,[bx,by,bz]=RAIN.box;
+  rainDrops.forEach((d,k)=>{d[1]-=RAIN.fall*move;d[0]+=sx*RAIN.fall*move;d[2]+=sz*RAIN.fall*move;
+    if(d[1]<-by)d[1]+=2*by;if(d[0]<-bx)d[0]+=2*bx;if(d[0]>bx)d[0]-=2*bx;if(d[2]<-bz)d[2]+=2*bz;if(d[2]>bz)d[2]-=2*bz;
+    rainPos.set([d[0],d[1],d[2],d[0]-sx*RAIN.len,d[1]+RAIN.len,d[2]-sz*RAIN.len],k*6)});
+  rainGeo.attributes.position.needsUpdate=true;
+}
+function setWeather(kind,dir,rain){
+  Object.assign(weather,{kind,dir,rain,share:WEATHER.share[kind],push:WEATHER.smoke[kind]||0});weather.v.set(Math.sin(dir),0,-Math.cos(dir));
+  rainMesh.visible=rain;sun.intensity=sunI*(rain?WEATHER.dim:1);hemi.intensity=hemiI*(rain?.8:1);
+  const w=$('#wind');w.classList.toggle('calm',kind==='calm');$('#windWord').textContent=MSG.wind[kind];$('#rainWord').hidden=!rain;$('#rainWord').textContent=MSG.rain;
+  $('#windDial').style.transform=kind==='calm'?'':`rotate(${dir}rad) scale(${WEATHER.size[kind]})`;
+  w.setAttribute('aria-label',weatherText());if(rain)rainTick(0);
+}
+const weatherText=()=>MSG.weather(weather.kind,MSG.windWay[Math.round(((weather.dir%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI/4))%8],weather.rain);
+function pickWeather(){if(setup.diff==='easy')setWeather('calm',0,false);else setWeather(pick(['calm','light','strong']),rand(0,Math.PI*2),Math.random()<WEATHER.rain)}
 
 /* ---------- corpses (SPEC §5) ----------
    A ragdoll of eleven parts: head, chest, hips, upper and lower arms, upper and lower legs, built standing with feet
@@ -763,6 +812,7 @@ world.addEventListener('preStep',()=>{
   const t=clock.elapsedTime;
   for(const c of corpses){
     const loose=c.state==='flying'&&!c.landed;for(const s of c.springs)applySpring(s,loose);
+    if(loose&&(weather.share||weather.rain))for(const b of c.bodies){const m=b.mass*9.82;_f.set(weather.v.x*m*weather.share,-m*(weather.rain?WEATHER.rainPull:0),weather.v.z*m*weather.share);b.applyForce(_f,b.position)}
     if(c.live&&c.state==='flying'&&!c.landed){
       for(const i of LOWER.concat(LIMBS)){if(c.torn.includes(ROOT(i)))continue;const b=c.bodies[i],ph=c.phase+t*13+i*1.7;_f.set(Math.sin(ph)*LIVE.wiggle,Math.cos(ph*1.3)*LIVE.wiggle,Math.sin(ph*.7)*LIVE.wiggle);b.applyForce(_f,b.position)}
       const tot=MASS*9.82*LIVE.drift*c.side;_f.set(Math.cos(c.yaw)*tot,0,-Math.sin(c.yaw)*tot);c.bodies[1].applyForce(_f,c.bodies[1].position);
@@ -827,8 +877,8 @@ function merlonAt(a){const step=Math.PI*2/TOWER.segs,k=Math.round(a/step/2)*2,d=
 // where a noble is after walking s metres from the door: feet, walking direction and the way to vomit (out)
 function nobleAt(N,s){
   const T=N.T,D=T.door;
-  if(D.top){ // out of the turret's door towards the catapult, then along the battlements
-    if(s<0)return {p:new THREE.Vector3(T.x+D.x,TOWER.h,T.z+D.wz+s*(D.wz-D.z)/.6),dir:0,out:0};
+  if(D.top){ // up out of the trapdoor, then along the battlements
+    if(s<0)return {p:new THREE.Vector3(T.x+D.x,TOWER.h+s*2,T.z+D.z),dir:0,out:0};
     const a=D.a-s/NOBLE.ring;return {p:new THREE.Vector3(T.x+Math.sin(a)*NOBLE.ring,TOWER.h+merlonAt(a),T.z+Math.cos(a)*NOBLE.ring),dir:Math.atan2(-Math.cos(a),Math.sin(a)),out:a}}
   const a=D.a+N.spread;return {p:new THREE.Vector3(T.x+Math.sin(D.a)*TOWER.rOut*1.05+Math.sin(a)*s,0,T.z+Math.cos(D.a)*TOWER.rOut*1.05+Math.cos(a)*s),dir:a,out:a};
 }
@@ -1001,12 +1051,13 @@ function nextTurn(){
 }
 function startGame(){
   S.players=setup.players.map(p=>({name:p.name.trim()||'Player',score:0}));
-  S.pos=0;S.turn=0;S.round=0;S.tb=null;S.first=true;$('#menu').hidden=true;closeDlg('#over');$('#hud').hidden=false;buildSpikes(S.players.length);startTurn();
+  S.pos=0;S.turn=0;S.round=0;S.tb=null;S.first=true;weather.round=-1;$('#menu').hidden=true;closeDlg('#over');$('#hud').hidden=false;buildSpikes(S.players.length);startTurn();
 }
 function startTurn(sub){
   clearCorpses();clearBlood();S.pending=null;S.flying=null;S.left=3;S.ins=[];S.liveUsed=false;
   $('#bannerName').textContent=MSG.turn(current().name);$('#bannerSub').textContent=sub||(S.tb?MSG.tiebreak:MSG.corpses3);$('#banner').hidden=false;
-  say(MSG.turn(current().name)+'. '+$('#bannerSub').textContent);
+  const fresh=weather.round!==S.round;if(fresh){weather.round=S.round;pickWeather()}$('#wind').hidden=false;
+  say(MSG.turn(current().name)+'. '+$('#bannerSub').textContent+(fresh?'. '+weatherText():''));
   S.phase='banner';S.wait=1;showBoard(false);hud();
 }
 let held=null,heldLook=null;
@@ -1068,7 +1119,7 @@ function endTurn(){const r=nextTurn();if(r.winner!=null){S.turn=r.winner;S.phase
 function gameOver(){
   S.phase='over';syncSpikes();const w=current();$('#overH').textContent=MSG.winner(w.name);
   $('#final').innerHTML=[w,...S.players.filter(s=>s!==w)].map(s=>`<li><span>${esc(s.name)}</span><span>${s.score}</span></li>`).join('');
-  $('#hud').hidden=true;openDlg('#over');
+  $('#hud').hidden=true;$('#wind').hidden=true;openDlg('#over');
 }
 const skull='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.5 2 3 5.7 3 10.5c0 2.8 1.3 4.7 3 5.8V20c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2v-3.7c1.7-1.1 3-3 3-5.8C21 5.7 17.5 2 12 2z" fill="#e8e2d2"/><circle cx="8.6" cy="11" r="2.3" fill="#18171b"/><circle cx="15.4" cy="11" r="2.3" fill="#18171b"/><path d="M11 15.5h2l-1-2z" fill="#18171b"/><path d="M9 19v2M12 19v2M15 19v2" stroke="#18171b" stroke-width="1.3"/></svg>';
 function hud(){
@@ -1203,7 +1254,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#board').hidden&&!docume
 $('#resume').addEventListener('click',resume);
 $('#settings').addEventListener('close',()=>{if(S.paused)resume()}); // Esc closes the pause window
 $('#over').addEventListener('cancel',e=>e.preventDefault()); // the game is over: pick Play again or Change players
-function toMenu(){rig.mode='over';S.paused=false;closeDlg('#settings');closeDlg('#over');S.phase='menu';S.pending=null;S.flying=null;S.players=[];clearCorpses();clearBlood();buildSpikes(0);if(held){disposeVisual(held);held=null}showGuide(false);showBoard(false);floats.splice(0).forEach(f=>f.sp&&scene.remove(f.sp));['#hud','#hint','#banner','#spikes','#pull'].forEach(s=>$(s).hidden=true);$('#menu').hidden=false;renderPlayers();posed()}
+function toMenu(){rig.mode='over';S.paused=false;closeDlg('#settings');closeDlg('#over');S.phase='menu';S.pending=null;S.flying=null;S.players=[];clearCorpses();clearBlood();buildSpikes(0);if(held){disposeVisual(held);held=null}showGuide(false);showBoard(false);floats.splice(0).forEach(f=>f.sp&&scene.remove(f.sp));setWeather('calm',0,false);['#wind','#hud','#hint','#banner','#spikes','#pull'].forEach(s=>$(s).hidden=true);$('#menu').hidden=false;renderPlayers();posed()}
 $('#quit').addEventListener('click',toMenu);$('#change').addEventListener('click',toMenu);
 $('#again').addEventListener('click',()=>{closeDlg('#over');startGame()});
 
