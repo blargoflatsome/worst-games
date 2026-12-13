@@ -61,22 +61,22 @@ Current state only. Update at the end of every session.
   drinkers round three tables who cheer with raised mugs when someone scores, fall when hit, and whose tables tip
   over; a blacksmith (front right) with a forge, anvil and barrel that all collide. Cobblestones cover the ground
   behind the wall. None of it scores; it is all put back each turn (SPEC §4).
-- **End-of-round heads and zoom** (2026-12-12, same branch, not committed): new severed heads wait until everyone
+- **End-of-round heads and zoom** (2026-12-12, same branch): new severed heads wait until everyone
   in the round has played, then the camera visits each spike that got heads, left to right, and they slide down
   onto the stack before the next round; scores and +1s still show at once. Zoom towards the spikes in the
   overview: mouse wheel, double tap or double click (again to zoom out), or the + and − keys; it resets when the
   camera leaves the overview (SPEC §4, §8, §13.6).
-- **Realistic heads, a head crew, straight stakes** (2026-12-12, same branch, not committed): stakes stand straight
+- **Realistic heads, a head crew, straight stakes** (2026-12-12, same branch): stakes stand straight
   so the point lines up; during the end-of-round heads a wheelbarrow full of heads, one person by it and one on a
   ladder put each new head on, newest on top, about 2.5 s a head (SPEC §4, §13.7). The crew are always there; no
   launching while zoomed in; a Skip button (bottom centre) puts every head on and goes back to the overview.
-- **The realistic custom head** (2026-12-12, same branch, not committed): the user chose the realistic head from the
+- **The realistic custom head** (2026-12-12, same branch): the user chose the realistic head from the
   comparison page (`genghis-pong/prototypes/heads.html`); the game's severed heads are now that head, with a
   better-defined nose (bridge, tip, nostril wings, dark nostrils, a crease to the mouth), at the crew's scale,
   detailed within about 11 m and a cheap version of the same face farther off; up to 16 faces a game, reused. The
   CC0 3D-model plan is not going ahead (SPEC §12 Later). Checked in headless Chromium at 1280x800 and 360x740;
   republished (game 1797146918-a18c, head comparison 1797146919-9272).
-- **A model village and a Mongol crew** (2026-12-13, same branch, not committed): the houses, church, tavern and
+- **A model village and a Mongol crew** (2026-12-13, same branch): the houses, church, tavern and
   blacksmith are built from Kenney's CC0 Fantasy Town Kit 2.0 and Castle Kit 2.0 pieces, stored in the page as
   compact vertex data (about 84 KB, no loader library) with toned-down colours; collisions are unchanged. The head crew are Mongols of Genghis
   Khan's time built in code (deel, sash, boots, a fur-trimmed hat and a helmet); no CC0 Mongol models exist. The
@@ -85,13 +85,13 @@ Current state only. Update at the end of every session.
   (1797148848-a9ee).
   The head comparison page is `genghis-pong/prototypes/heads.html` (private artifact
   https://claude.ai/artifact/WB8TPRcD29P2bAS86CrnH8); the user chose the realistic head.
-- **Stronger wind, no breaking windows, robe skirts** (2026-12-13, same branch, not committed): the tavern's
+- **Stronger wind, no breaking windows, robe skirts** (2026-12-13, same branch): the tavern's
   breaking windows are gone (its front is solid). The wind pushes harder (35% of a corpse's weight strong, 15%
   light) and shows more: a bigger arrow (orange in strong wind), harder-flapping flags, smoke blown over, more
   slanted rain, grass and trees leaning, streaks of wind past the view. Aim now goes to 36° at the same drag rate
   so the far back tower can be hit in a strong side wind. The nobles' robe skirt now shows (it had no size).
   Republished (1797149926-bccb).
-- **3D people and filled windows** (2026-12-13, same branch, not committed): corpses, nobles, tavern drinkers and
+- **3D people and filled windows** (2026-12-13, same branch): corpses, nobles, tavern drinkers and
   the head crew are Quaternius RPG Characters models (CC0) re-skinned to the ragdoll, recoloured per person, with
   the cartoon eyes on their blank faces; the crew are the wizard dressed as Mongols (deel, sash, black beard, fur
   hat or helmet); the severed heads are unchanged; torn-off limbs come off as their own piece. Every building has
