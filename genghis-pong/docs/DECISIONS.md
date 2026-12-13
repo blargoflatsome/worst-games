@@ -63,3 +63,18 @@ decisions at the end.
   down), the glide back about 1.1 s;
   late ins bring nobles but don't move the camera; the head-spike names hide while the camera is away; the turn's
   last corpse waits for its nobles to go down.
+- 2026-12-12: After playing the nobles build: "The corpses are still very stiff when flying in the air, when you get a
+  bonus point a +1 should float above your stack of skull. Lets cut the max players down to 6 and the top score
+  board should be a menu you can open and close so its not in the way of your view. Can we find a different groan?
+  Maybe 3 that it randomly switches between so its not so repetitive and a longer pause between them. The power
+  level needs to be adjusted so that at lower levels you have a chance to not clear the wall [...] Front Tower -
+  the door should face the catapult, the person should be a little smaller. From the new camera angle I cannot
+  really see the spikes with the heads, maybe if they were closer to the wall? Can the area behind the wall look
+  more like a medieval city with the towers still being the clear targets?" (user) The flag they also mentioned
+  is no longer an issue with the new view (user). Groans: three new CC0 recordings from Freesound (user OK to
+  download). Scoreboard: closed by default, a button opens it (user).
+- 2026-12-12: How (Claude's calls, for the user to tune): looser joints in flight; one floating +1 per bonus
+  point; scoreboard closed between turns, Escape closes it; groans never the same twice in a row, 2.5 to 4.5 s
+  apart; the lowest power falls short of the wall; nobles at 85% size; head spikes in a row close in front of the
+  wall; the city is houses, roofs and a spire, lower and duller than the towers, scenery only.
+

@@ -37,7 +37,8 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
    applied to buttons and the scoreboard)
 3. **Plays anywhere.** A web page that works on a phone (iPhone Safari, Android Chrome) and a computer, with nothing
    to install. (Claude's call, same as Baby Toss)
-4. **Multiplayer first.** 1 to 12 players take turns on one device. No teams. (user, 2026-12-12)
+4. **Multiplayer first.** 1 to 6 players take turns on one device. No teams. (user, 2026-12-12; cut from 12 to 6
+   the same day)
 5. **Accessible.** WCAG 2.2 Level AA for everything outside the 3D scene: labels, keyboard use, visible focus,
    contrast, 44 px tap targets, works at 320 px wide. Launching works with the keyboard as well as by dragging (§8).
 
@@ -69,6 +70,10 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - **A lively scene.** (user, 2026-12-12) Trees and bushes around the field, clouds in the sky, warm
   late-afternoon light and stronger colours, a Mongol camp behind the catapult (gers, banners and a campfire with
   smoke), and smoke rising from behind the castle. (Claude's call: where each goes, how many, and how they look)
+- **A medieval city behind the wall**, with the towers still the clear targets. (user, 2026-12-12) (Claude's call:
+  houses with steep roofs, a church spire and rooftops filling the ground behind and around the towers, lower than
+  the towers and in duller colours, kept clear of the towers' pits and the back towers' doors; scenery only, so a
+  corpse that lands among them rolls on the ground as before)
 - **A castle wall** stands between the catapult and the towers: grey brick with crenellations along the top, as in
   the real game. (user, from the photos) A corpse has to go over it.
 - **Spikes on the wall.** (user, 2026-12-12) A limb that hits one can be torn off (§5). Where they sit: iron spikes
@@ -78,26 +83,29 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   **same size** and each is worth **1 point**. (user) Round, grey stone, crenellated at the top, open so a corpse
   can drop in. (user, from the photos)
 - **No limit** on how many corpses a tower holds. (user, 2026-12-12)
-- **Head spikes.** (user, 2026-12-12) One spike per player, in a row in front of the Mongol camp, each with the
-  player's name; a severed head goes on a player's spike for each point they score. They show on a phone too.
-  (Claude's call: sharpened wooden stakes in one row either side of the catapult, in player order from left to
+- **Head spikes.** (user, 2026-12-12) One spike per player, in a row **close in front of the wall** (user,
+  2026-12-12, so they show from the overview), each with the player's name; a severed head goes on a player's spike for each point they score. They show on a phone too.
+  (Claude's call: sharpened wooden stakes in one row either side of the track to the wall, in player order from left to
   right, closer together the more players there are; heads a little bigger than life so they read on a phone; a
   new head drops onto the spike; tiebreak points add heads too; the name is a label under each spike, the current
   player's highlighted, staggered in two lines when the spikes are close)
+- **A floating +1 for a bonus point.** (user, 2026-12-12) When a player gets a bonus point (all three in, or one
+  in each tower), a "+1" floats up above their stack of heads. (Claude's call: one +1 per bonus point, one after
+  the other; it rises and fades in about 1.5 s; it shows from the overview)
 - **The towers stand well apart:** the back towers about 8 m to each side of the middle. (user, 2026-12-12)
 - Sizes and distances (Claude's call, for the user to tune): the wall 16 m from the catapult and 4.5 m high, with
   merlons and spikes on top; the near tower 20.5 m away, the back towers 27 m away and 8 m to each side; towers
   7 m tall, 4.8 m across, with a pit 3.8 m across and 1.2 m deep at the top. The overview looks down from behind
   and above the catapult, about 26 m up (user); there is no strip of sky any more. (Claude's call)
-- **Doors for the nobles** (§5). (user, 2026-12-12) The near tower has a door at the top; the back towers have a
-  door at the foot, on the ground behind the wall. (Claude's call: the near tower's door is in a small stone stair
-  turret on the back of its top, opening sideways onto the battlements; the back towers' doors face the catapult.
-  Neither door touches the physics, so the towers play as before.)
+- **Doors for the nobles** (§5). (user, 2026-12-12) The near tower has a door at the top, **facing the catapult**
+  (user, 2026-12-12); the back towers have a door at the foot, on the ground behind the wall. (Claude's call: the
+  near tower's door is in a small stone stair turret on the back of its top; the back towers' doors face out to
+  the side, where they show over the wall. Neither door touches the physics, so the towers play as before.)
 
 ## 5. The corpses
 - Ragdolls with a head, body, arms and legs, like Baby Toss's babies but grown men. Cartoon look, full gore.
   (user, 2026-12-12)
-- **Floppy, not stiff.** (user, 2026-12-12) Arms bend at the elbows and legs at the knees, and every joint is loose,
+- **Floppy, not stiff, in the air too.** (user, 2026-12-12; still too stiff in flight, the same day) Arms bend at the elbows and legs at the knees, and every joint is loose,
   so a corpse flops and flails as it flies and lands. A torn-off limb comes off whole, from the shoulder or hip.
   (Claude's call: how loose each joint is, for the user to tune)
 - **Limbs come off.** (user, 2026-12-12)
@@ -121,7 +129,8 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   - **Near tower:** they come out of a door at the top and stagger along the battlements. (user)
   - **Back towers:** they come out of a door at the tower's foot. (user)
 - (Claude's calls, for the user to tune) They wear noble clothing: a rich robe in one of a few deep colours with a
-  gold belt and chain, a velvet cap, pale hose, no wounds, eyes open. They come out one after another, stagger a
+  gold belt and chain, a velvet cap, pale hose, no wounds, eyes open. **A little smaller than the corpses.** (user,
+  2026-12-12; Claude's call: 85%) They come out one after another, stagger a
   few steps (along the top of the battlements on the near tower, climbing over the merlons; out onto the grass at
   the back towers), stop, lean over and vomit (on the near tower, over the outside), then go limp as ragdolls like
   the corpses. On the near tower they fall back onto the top, which may tip them into the pit; a noble never
@@ -141,7 +150,7 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 
 ## 6. Rules
 ### Setup
-- Players type their names, 1 to 12 (one player is practice). (user, 2026-12-12)
+- Players type their names, 1 to 6 (one player is practice). (user, 2026-12-12)
 - **Difficulty:** Easy, Normal or Hard (§5). (user) Default Normal. (Claude's call)
 - **Target: always 6 points**; it can't be changed. (user, 2026-12-12)
 
@@ -184,6 +193,8 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   power at a third of the screen height, 160 to 320 px). Drag left to aim left and right to aim right, up to about
   24° each way, reached in **about a quarter of the screen width** from where the press started (user,
   2026-12-12; at most 320 px, Claude's call); the catapult turns to show it. Let go to launch.
+- **Low power may not clear the wall.** (user, 2026-12-12) (Claude's call: the lowest power falls short of the wall,
+  about a quarter of the way up clears it, the towers stay about where they are on the power bar)
 - **A flatter, faster throw** (user, 2026-12-12): the corpse leaves at about 34° and gets there sooner. Power sets
   the square of the speed, so the near tower is at about 40% power and the back towers about 65%. (user) The same feel as Baby Toss's pull-back (its §8): a ring where the pull started
   (dragging back to it cancels), a power bar, and a short aim line on the ground.
@@ -195,8 +206,10 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 ## 9. Screens
 - **Setup:** the logo in the logo's lettering, the rules in the user's words, players, difficulty (Easy, Normal,
   Hard, with a line saying what each means), Sound, and a Start button.
-- **Playing:** the current player, how many of their 3 corpses are left, the scoreboard (every player's score and
-  the target), and a settings button. The head spikes (§4) show the points; there is no big points call. Screen
+- **Playing:** the current player, how many of their 3 corpses are left, a scoreboard button, and a settings
+  button. **The scoreboard is a menu you open and close**, so it's not in the way of the view. (user, 2026-12-12)
+  (Claude's call: closed by default and between turns; a Scores button top right opens every player's score and
+  the target over the view; the button again or Escape closes it) The head spikes (§4) show the points; there is no big points call. Screen
   readers are still told each score. (user, 2026-12-12)
 - **Paused:** Sound, Keep playing, Quit to setup.
 - **Game over:** "<name> wins", the final scores, Play again (same players) and Change players.
@@ -208,7 +221,9 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - Creak and thunk of the catapult, thuds on grass, stone knocks on the wall and towers, wet splats for gore and a
   short tune for points, made by the page.
 - **A real recorded scream** when a live corpse is thrown, as it flies and when it loses a limb, and **a real
-  recorded groan** from a live corpse in the catapult. (user, 2026-12-12) Both are public-domain (CC0) recordings
+  recorded groan** from a live corpse in the catapult. (user, 2026-12-12) **Three different groans, picked at random,
+  with a longer pause between them**, so it isn't repetitive. (user, 2026-12-12; Claude's call: never the same one
+  twice in a row, 2.5 to 4.5 s between) All are public-domain (CC0) recordings
   from Freesound, so no credit is needed; sources in DECISIONS.md. Pitch varies a little each time. (Claude's
   call)
 - A retch when a noble vomits, made by the page. (Claude's call)
