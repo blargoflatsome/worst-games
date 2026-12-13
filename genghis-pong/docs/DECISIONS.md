@@ -13,3 +13,6 @@ decisions at the end.
 - 2026-12-12: Basic game first; flavour (calls, taglines, winner lines) later in the user's words. (user)
 - 2026-12-12: Built from Baby Toss's code and tech (three.js r128, cannon.js 0.6.2) so the two games behave alike.
   (Claude's call)
+- 2026-12-12: First to 6, not exactly 6 (no bust). A full-size siege, not the tabletop model, with on-screen text
+  in the logo's style. Towers all the same size. Limbs tear off when the body hits the wall or a tower hard, or
+  when a limb hits a spike on the wall, which sends the body spinning. Live corpses scream as they're thrown. (user)

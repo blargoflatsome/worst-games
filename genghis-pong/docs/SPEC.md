@@ -30,7 +30,10 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 
 ## 2. Guiding principles
 1. **The real tabletop game.** Rules come from how the user plays it. (user)
-2. **Cartoon look, full gore.** (user, 2026-12-12)
+2. **A full-size siege, cartoon look, full gore.** Open ground, sky, a real-size catapult, wall and towers, not
+   the tabletop model. (user, 2026-12-12) The on-screen text matches the logo's style: red angular letters with
+   the yellow line for headings, orange outline letters as the second colour. (user; Claude's call: how that's
+   applied to buttons and the scoreboard)
 3. **Plays anywhere.** A web page that works on a phone (iPhone Safari, Android Chrome) and a computer, with nothing
    to install. (Claude's call, same as Baby Toss)
 4. **Multiplayer first.** 1 to 12 players take turns on one device. No teams. (user, 2026-12-12)
@@ -50,17 +53,25 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   in Baby Toss)
 - **A castle wall** stands between the catapult and the towers: grey brick with crenellations along the top, as in
   the real game. (user, from the photos) A corpse has to go over it.
+- **Spikes on the wall.** (user, 2026-12-12) A limb that hits one can be torn off (§5). Where they sit: iron spikes
+  pointing up from the tops of the crenellations. (Claude's call)
 - **Three towers** behind the wall, in a triangle: **one near, two behind.** (user, 2026-12-12) All three are the
   **same size** and each is worth **1 point**. (user) Round, grey stone, crenellated at the top, open so a corpse
   can drop in. (user, from the photos)
 - **No limit** on how many corpses a tower holds. (user, 2026-12-12)
-- Sizes and distances: (Claude's call, open question 2) the wall about 1.3 m from the catapult in scene units,
-  towers 1.0 to 1.6 m behind the wall, tall enough that their tops show over it.
+- Sizes and distances (Claude's call, for the user to tune): the wall about 25 m from the catapult and 6 m high;
+  towers 6 to 12 m behind the wall, 3 m across inside, tall enough that their tops show over the wall.
 
 ## 5. The corpses
 - Ragdolls with a head, body, arms and legs, like Baby Toss's babies but grown men. Cartoon look, full gore.
-  (user, 2026-12-12) What the gore is: blood that sprays when a corpse lands hard and splats on the stone and
-  grass, stays for the turn, and a wounded, bloodied look. Limbs stay on. (Claude's call, open question 4)
+  (user, 2026-12-12)
+- **Limbs come off.** (user, 2026-12-12)
+  - When the body hits the wall or a tower hard enough, a limb can tear off from the impact.
+  - When a limb hits a spike on the wall, it can be torn off, and that sends the body spinning or spiralling.
+  - A torn-off limb is just a limb: it never scores, and a corpse still counts by its body (§6). (Claude's call)
+  - How hard a hit has to be, and how much spin a spike gives: Claude's call, for the user to tune.
+- Blood sprays when a corpse lands hard or loses a limb, and splats on stone and ground for the rest of the turn;
+  corpses look wounded and bloodied. (Claude's call)
 - A different corpse every launch: clothing, skin, hair and wounds vary. (Claude's call)
 - Corpses stay where they land for the rest of the turn; the field is cleared between turns. (Claude's call, as
   in Baby Toss)
@@ -68,7 +79,7 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 ### Live corpses
 - **A live corpse** is still alive. Before launch it **twitches and groans** in the catapult, so it's clear you have
   one. In flight it **wiggles and spins and drifts to a random side**, which mildly changes where it goes. It
-  screams as it flies. (user, 2026-12-12)
+  **screams as it's thrown** and as it flies. (user, 2026-12-12)
 - How often depends on the difficulty (§6): (user, 2026-12-12)
   - **Easy:** never.
   - **Normal:** 1 in 6 corpses, and **never more than one in a turn**.
@@ -79,7 +90,7 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 ### Setup
 - Players type their names, 1 to 12 (one player is practice). (user, 2026-12-12)
 - **Difficulty:** Easy, Normal or Hard (§5). (user) Default Normal. (Claude's call)
-- **Target: 6 points.** (user, 2026-12-12) Whether it can be changed at setup: open question 1.
+- **Target: 6 points.** (user, 2026-12-12) Whether it can be changed at setup: open question 3.
 
 ### Turns
 - Each player launches **3 corpses** a turn. (user)
@@ -93,11 +104,11 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - A corpse that doesn't end up in a tower scores **0**. (user, 2026-12-12)
 - A corpse counts if its **body is in** a tower: its body is inside the tower and below the top, even if its head,
   arms or legs stick out. (Claude's call, same as Baby Toss's "body in")
-- Whether a corpse that misses can still count if a later corpse knocks it in (a late in): open question 1.
+- Whether a corpse that misses can still count if a later corpse knocks it in (a late in): open question 2.
 
 ### Winning
-- **First to 6** wins. (user, 2026-12-12) Whether a player must hit 6 exactly (bust if over), and whether the round
-  finishes so everyone gets the same number of turns, with a tiebreak: open question 1. Baby Toss does all three.
+- **First to 6** wins, **not 6 exactly**: going over is fine, there is no bust. (user, 2026-12-12)
+- Whether the game ends the moment someone reaches 6 or the round finishes first: open question 1.
 
 ## 7. The catapult
 - **Pull the catapult arm down to set power, aim side to side, release.** (user) The corpse is loaded in the
@@ -132,11 +143,8 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - Flavour: calls, taglines, winner lines, skulls on the wall's crenellations as in the photos. (user, 2026-12-12)
 
 ## 13. Open questions
-1. **Winning and late ins** (§6): must a player hit 6 exactly, with a bust going back to the turn's start score?
-   Does the round finish so everyone gets the same turns, with tiebreak turns for ties? Can a missed corpse count
-   later if knocked in? Can the target be changed at setup, or is it always 6?
-2. **Look of the scene** (§4): the real game is a model on a green felt table with black boards behind it. Should
-   the video game look like that tabletop model, or like a full-size siege (open ground, sky, a real catapult)?
-3. **Tower layout** (§4): in the photos the towers stand at different heights. Same size was chosen; confirm, and
-   say whether the near tower is in the middle.
-4. **Gore** (§5): blood sprays and splats, limbs stay on. Is that right, or should limbs come off?
+1. **End of the game** (§6): does the game end the moment someone reaches 6, or does the round finish so everyone
+   gets the same number of turns (most points wins, tiebreak turns for a tie)?
+2. **Late ins** (§6): can a corpse that missed still count if a later corpse knocks it into a tower?
+3. **Target** (§6): always 6, or can players change it at setup?
+4. **Tower layout** (§4): is the near tower in the middle, with the two behind it to the left and right?
