@@ -194,9 +194,12 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   24° each way, reached in **about a quarter of the screen width** from where the press started (user,
   2026-12-12; at most 320 px, Claude's call); the catapult turns to show it. Let go to launch.
 - **Low power may not clear the wall.** (user, 2026-12-12) (Claude's call: the lowest power falls short of the wall,
-  about a quarter of the way up clears it, the towers stay about where they are on the power bar)
-- **A flatter, faster throw** (user, 2026-12-12): the corpse leaves at about 34° and gets there sooner. Power sets
-  the square of the speed, so the near tower is at about 40% power and the back towers about 65%. (user) The same feel as Baby Toss's pull-back (its §8): a ring where the pull started
+  about a quarter of the way up clears it, the towers stay about where they are on the power bar; the corpse
+  always leaves the bucket at the same point of the arm's swing, whatever the frame rate)
+- **A flatter, faster throw** (user, 2026-12-12): the corpse leaves at about 34° and gets there sooner. The near
+  tower is at about 40% power and the back towers about 65%. (user) Power sets the speed along a curve (Claude's
+  call, for the user to tune): 9 m/s at no power (falls short of the wall), 12.9 at 25% (just clears it), 15.6 at
+  40%, 18 at 65% and 21.4 at full. The same feel as Baby Toss's pull-back (its §8): a ring where the pull started
   (dragging back to it cancels), a power bar, and a short aim line on the ground.
 - **Keyboard:** Left and Right aim, Up and Down set power, Space or Enter launches.
 - A hint near the top explains dragging before the first launch of a game.

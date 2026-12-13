@@ -11,7 +11,7 @@ Open `index.html` in a browser (phone or computer). It loads three.js and cannon
 
 ## Rules
 
-- Each player launches **3 corpses** a turn, in the order listed. 1 to 12 players.
+- Each player launches **3 corpses** a turn, in the order listed. 1 to 6 players.
 - **1 point** for every corpse that lands in a tower; its body has to be in, limbs can hang out. A corpse knocked in later in the same turn counts then.
 - **+1** if all three of your corpses get in on your turn, and **+1 more** if there's one in each tower. 5 at most in a turn.
 - **First to 6.** The round always finishes, so everyone gets the same number of turns; the most points wins, and a tie for the most goes to tiebreak turns.

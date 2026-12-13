@@ -46,10 +46,15 @@ Current state only. Update at the end of every session.
   towers' feet show over the wall; the camera follows each corpse, holds where it lands, visits the tower it scored
   in and glides back (cuts with reduced motion); 1 to 3 nobles come out of the tower (a turret door on top of the
   near tower, a door at the foot of the back towers), stagger, vomit and go limp; corpses knock them down.
+- **Built the 2026-12-12 feedback** (same branch, not merged): floppier corpses in flight; a floating +1 over the head
+  stack for each bonus point; 1 to 6 players; the scoreboard is a Scores menu (closed by default, Escape closes
+  it); three groans in turn with longer pauses; low power falls short of the wall (a speed curve, see SPEC §8);
+  the near tower's door faces the catapult; nobles at 85%; head spikes just in front of the wall; a medieval city
+  with a church behind the castle.
 - **Next:** the user plays it and tunes the feel (SPEC §13), including how floppy the corpses are and the camera and
   nobles' timing; then flavour (calls, taglines, winner lines, skulls on the wall) in the user's words.
-- Noticed, not fixed: with 12 players the HUD's name pill wraps a short name at 360 px, and the 12-player
-  scoreboard covers the right back tower on a phone.
+- Noticed, not fixed: the HUD's name pill wraps a short name at 360 px; before the first launch the hint covers
+  the towers on a phone.
 
 ## Not yet done to the standards
 - Setup screen labels are still in the markup (fine by §4); the script's messages are in `MSG`.

@@ -77,4 +77,16 @@ decisions at the end.
   point; scoreboard closed between turns, Escape closes it; groans never the same twice in a row, 2.5 to 4.5 s
   apart; the lowest power falls short of the wall; nobles at 85% size; head spikes in a row close in front of the
   wall; the city is houses, roofs and a spire, lower and duller than the towers, scenery only.
-
+- 2026-12-12: Built (Claude's calls, for the user to tune). The three groans, CC0 1.0, from Freesound's MP3 previews,
+  trimmed at frame boundaries: "GROANING.wav" by vmgraw, https://freesound.org/s/257706/ , 1.15–2.75 s (quiet, so
+  played 4.5 times louder); "Groans from a Man" by FuzzyTuesday, https://freesound.org/s/730386/ , 6.75–7.75 s;
+  "Pain part 1: groan, torture, suffering, despair, man, male" by kentspublicdomain,
+  https://freesound.org/s/344682/ , 4.55–7.1 s. The old groan (171758) is gone. In flight the joint springs are at
+  15% (the waist stays firm) and the limbs get a random kick at release. Power no longer sets the square of the
+  speed: a curve through 9 m/s (none), 12.9 (25%), 15.6 (40%), 18 (65%) and 21.4 (full), because with the old one
+  the wall was cleared well below a quarter; and the corpse now always leaves at the release angle (before, a slow
+  frame let the arm swing past it, so shots changed with the frame rate). The near tower's turret stands out over
+  the back of the tower between two merlons, on a corbel, its door facing the catapult; nobles step out and walk
+  along the battlements. Head spikes 13.4 m out, just in front of the wall, from 3.3 m either side of the track.
+  The city: about 100 timber-framed houses (instanced) and a church with a slate spire behind, none within 2.5 m
+  of a tower, none on the open ground around the towers or on the back towers' noble ground.
