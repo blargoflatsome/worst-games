@@ -18,7 +18,5 @@ Current state only. Update at the end of every session. What a game does lives i
 - **Next:** the user plays it and tunes the grips; the open questions (SPEC §13), including how long "the same
   moment" is.
 
-<<<<<<< HEAD
-=======
 ## Not yet done to the standards
 - No automated tests.
