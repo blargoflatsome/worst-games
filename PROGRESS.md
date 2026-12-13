@@ -33,9 +33,12 @@ Current state only. Update at the end of every session.
   moment" is.
 
 ## Genghis Pong
-- **Spec drafted** on branch `genghis-pong-spec` ([SPEC](genghis-pong/docs/SPEC.md)), with the user's photos of
-  the real game. Nothing built yet. **Next:** the user answers the open questions (SPEC §13) and OKs the spec;
-  then build the basic game from Baby Toss's code.
+- **Basic game built** on branch `genghis-pong-spec`, not merged: catapult, wall with spikes, three towers,
+  ragdoll corpses with gore and limbs that come off, live corpses by difficulty, scoring with both bonuses, first
+  to 6 with the round finishing and tiebreaks, setup, pause and game over, sound, a home page card. Everything in
+  the [SPEC](genghis-pong/docs/SPEC.md) is built.
+- **Next:** the user plays it and tunes the feel (SPEC §13); then flavour (calls, taglines, winner lines, skulls on
+  the wall) in the user's words.
 
 ## Not yet done to the standards
 - Setup screen labels are still in the markup (fine by §4); the script's messages are in `MSG`.

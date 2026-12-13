@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Genghis Pong</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Orbitron:wght@900&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a party game from the user's tabletop Genghis Pong
+   IDEA a full-size siege: a catapult, a crenellated wall with spikes, three towers behind it (SPEC §2, §4)
+   PICTURE the full-screen 3D field, corpses flying over the wall
+   COLOUR open sky and steppe; UI in the logo's colours on the real game's black boards: red, yellow line, orange
+   TYPE Orbitron for the red angular headings, Audiowide outlined for the orange second colour, Nunito for text
+   LAYOUT game fills the screen; setup card floats left on laptop, bottom sheet on phone */
+:root{color-scheme:dark;--ink:#f4f1ea;--muted:#b9b3a8;--card:#18171bf0;--line:#3a373f;--red:#ff4b4b;--redbg:#d6202b;--redd:#8f141b;--yellow:#f5e663;--orange:#f7a11a;--ok:#2fae5f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#7fb0d8}
+body{color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+/* the logo's two letterings (SPEC §1): red angular with a yellow line through it, and orange outline letters */
+.red{font-family:Orbitron,"Arial Black",sans-serif;font-weight:900;color:var(--red);text-transform:uppercase;letter-spacing:.04em}
+.lined{position:relative;display:inline-block}
+.lined::after{content:"";position:absolute;left:-.3em;right:.1em;top:.3em;height:.09em;background:var(--yellow)}
+.outline{font-family:Audiowide,"Arial Black",sans-serif;color:transparent;-webkit-text-stroke:2px var(--orange);text-transform:uppercase}
+@supports not (-webkit-text-stroke:1px black){.outline{color:var(--orange)}}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;padding:16px max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:max(16px,env(safe-area-inset-bottom,0px));pointer-events:none}
+.card{pointer-events:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 30px #0006;max-height:100%;overflow:auto;width:min(420px,100%)}
+#menu{justify-content:flex-start}
+h1{margin:0;line-height:1}
+h1 .red{display:block;font-size:clamp(34px,6.4vw,50px)}
+h1 .outline{display:block;font-size:clamp(34px,6vw,46px);text-align:right;margin-top:2px}
+.rules{margin:14px 0 14px;color:var(--muted);font-size:15px}
+.rules b{color:var(--ink)}
+.sec{margin:16px 0 8px;font-weight:900;font-size:15px}
+.prow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.prow input{flex:1;height:44px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:#0f0e11;font-size:16px}
+.prow input:focus{border-color:var(--yellow);outline:none}
+.x{width:44px;height:44px;border:2px solid var(--line);border-radius:10px;background:#0f0e11;font-size:20px;line-height:1;color:var(--muted)}
+.x:disabled{opacity:.35;cursor:default}
+.ghost{height:44px;border:2px dashed var(--orange);border-radius:10px;background:transparent;color:var(--orange);font-weight:800;width:100%}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.opt label,.opt legend{font-weight:800}
+.opt small{display:block;font-weight:600;color:var(--muted);font-size:13px}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:30px;background:#4a4650;position:relative;flex:none;cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .15s}
+.sw:checked{background:var(--ok)}
+.sw:checked::after{transform:translateX(22px)}
+/* difficulty: three choices in a row (SPEC §6) */
+fieldset.opt{display:block;margin:0;border:0;border-top:1px solid var(--line);padding:10px 0}
+fieldset.opt legend{float:left;width:100%;padding:0;margin-bottom:8px}
+.seg{clear:both;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg label{display:block;position:relative}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:44px;border:2px solid var(--line);border-radius:10px;font-weight:900;font-size:15px;background:#0f0e11}
+.seg input:checked+span{background:var(--redbg);border-color:var(--redbg);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--yellow);outline-offset:2px}
+#diffNote{clear:both;margin:6px 0 0;color:var(--muted);font-size:13px;font-weight:600}
+.go{margin-top:14px;width:100%;height:56px;border:0;border-radius:12px;background:var(--redbg);color:#fff;font-size:20px;box-shadow:0 4px 0 var(--redd)}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--redd)}
+.err{color:var(--red);font-weight:800;font-size:14px;margin:8px 0 0;min-height:1em}
+#hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px));pointer-events:none}
+.pill{pointer-events:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 4px 14px #0004}
+#hud>.pill{flex:0 1 auto;max-width:40%}
+#who{font-weight:900;font-size:18px;line-height:1.1;overflow-wrap:anywhere}
+#corpses{display:flex;gap:4px;margin-top:6px}
+#corpses svg{width:22px;height:22px}
+#corpses .used{opacity:.22}
+#alive{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:8px;background:var(--redbg);color:#fff;font-weight:900;font-size:13px;letter-spacing:.06em}
+#alive.pulse{animation:pulse .8s ease-in-out infinite alternate}
+@keyframes pulse{to{background:var(--redd)}}
+.right{display:flex;gap:8px;align-items:flex-start;justify-content:flex-end;flex:1 1 auto;min-width:0}
+#board{font-size:14px;font-weight:800;min-width:0;flex:0 1 auto}
+#board .row{display:flex;justify-content:space-between;gap:12px;padding:2px 6px;border-radius:8px}
+#board .row.on{background:#ffffff1a}
+#board .row span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board .row span:last-child{font-variant-numeric:tabular-nums;flex:none}
+#board em{font-style:normal;color:var(--orange)}
+#board .to{color:var(--muted);font-size:12px;padding:2px 6px 0}
+#gear{flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0}
+#hint{position:fixed;left:50%;transform:translateX(-50%);top:max(112px,calc(env(safe-area-inset-top,0px) + 112px));background:#18171be6;color:#fff;font-weight:800;padding:10px 16px;border-radius:12px;font-size:15px;text-align:center;width:max-content;max-width:calc(100% - 32px);pointer-events:none}
+#meter{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(90px,calc(env(safe-area-inset-bottom,0px) + 90px));width:16px;height:34vh;max-height:240px;border-radius:10px;background:#ffffffb0;overflow:hidden;box-shadow:0 2px 8px #0003;pointer-events:none}
+#meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(var(--redbg),var(--orange) 60%,var(--yellow))}
+#pull{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0009;pointer-events:none}
+#pop{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);font-size:clamp(44px,12vw,92px);color:var(--red);text-shadow:0 4px 0 #000,0 0 24px #0008;pointer-events:none;white-space:nowrap;text-align:center;line-height:1}
+#pop small{display:block;font-size:.3em;color:var(--yellow);margin-top:8px;letter-spacing:.02em}
+#pop.show{animation:pop 1.4s ease-out both}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+#banner{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 24px;text-align:center;box-shadow:0 10px 30px #0005;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
+#banner .red{font-size:26px;line-height:1.15;overflow-wrap:break-word;text-transform:none}
+#banner div:last-child{font-weight:800;color:var(--muted)}
+/* pause and game over are native modal dialogs: focus, Esc and an inert page come from the browser */
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(380px,calc(100% - 32px));max-height:calc(100% - 32px);box-shadow:0 10px 30px #0008}
+dialog:modal{overscroll-behavior:contain}
+dialog::backdrop{background:#0006;overflow:hidden;overscroll-behavior:contain}
+dialog h2{margin:0 0 8px;font-size:26px;line-height:1.15;overflow-wrap:anywhere;text-transform:none}
+.btns{display:grid;gap:10px;margin-top:14px}
+.sec2{height:48px;border-radius:12px;border:2px solid var(--line);background:#0f0e11;font-weight:900}
+.final{margin:6px 0 0;padding:0;list-style:none}
+.final li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-weight:800}
+.final li:first-child{border-top:0;color:var(--orange)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#err3d{position:fixed;inset:auto 16px 16px;background:#fff;color:#000;padding:12px;border-radius:12px;font-weight:800}
+@media (max-width:640px){
+#menu{align-items:flex-end}
+#menu .card{width:100%;max-height:78%;padding:18px}
+}
+@media (prefers-reduced-motion:reduce){#pop.show{animation:none;opacity:1}#alive.pulse{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="A siege field: a catapult, a castle wall with spikes, and three towers behind it. Pull down and let go to launch a corpse." role="img"></canvas>
+<div id="say" class="sr" aria-live="polite"></div>
+
+<div id="hud" hidden>
+  <div class="pill"><div id="who"></div><div id="corpses"></div><div id="alive" hidden>ALIVE</div></div>
+  <div class="right">
+    <div class="pill" id="board"></div>
+    <button class="pill" id="gear" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f4f1ea" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+  </div>
+</div>
+<div id="hint" hidden>Press on the field, pull down to load the catapult and let go to launch. Pull farther to launch farther; pull left or right to aim.</div>
+<div id="meter" hidden><i></i></div>
+<div id="pull" hidden></div>
+<div id="pop" class="red" hidden></div>
+<div id="banner" hidden><div class="red" id="bannerName"></div><div id="bannerSub"></div></div>
+
+<div class="overlay" id="menu">
+  <form class="card" id="setup" novalidate>
+    <h1><span class="red"><span class="lined">Genghis</span></span><span class="outline">Pong</span></h1>
+    <p class="rules">Pull the catapult down to set power, aim side to side, and release.<br>
+      You score <b>1 point</b> for every corpse you get into a tower, and an extra point if you get all three in on your turn. An extra point on that if you get one in each tower.<br>
+      <b>First to 6.</b></p>
+    <div class="sec">Players</div>
+    <div id="players"></div>
+    <button type="button" class="ghost" id="addP">+ Add player</button>
+    <fieldset class="opt" style="margin-top:12px"><legend>Difficulty</legend>
+      <div class="seg">
+        <label><input type="radio" name="diff" value="easy"><span>Easy</span></label>
+        <label><input type="radio" name="diff" value="normal"><span>Normal</span></label>
+        <label><input type="radio" name="diff" value="hard"><span>Hard</span></label>
+      </div>
+      <p id="diffNote"></p>
+    </fieldset>
+    <div class="opt"><label for="sound">Sound</label><input type="checkbox" class="sw" id="sound"></div>
+    <p class="err" id="setupErr" role="alert"></p>
+    <button class="go red" type="submit">Start</button>
+  </form>
+</div>
+
+<dialog id="settings" aria-labelledby="setH">
+  <h2 class="red" id="setH">Paused</h2>
+  <div class="opt"><label for="sound2">Sound</label><input type="checkbox" class="sw" id="sound2"></div>
+  <div class="btns"><button class="go red" id="resume" autofocus>Keep playing</button><button class="sec2" id="quit">Quit to setup</button></div>
+</dialog>
+
+<dialog id="over" aria-labelledby="overH">
+  <h2 class="red" id="overH"></h2>
+  <ul class="final" id="final"></ul>
+  <div class="btns"><button class="go red" id="again" autofocus>Play again</button><button class="sec2" id="change">Change players</button></div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('genghispong:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('genghispong:'+k,JSON.stringify(v))}catch(e){}}};
+const settings=Object.assign({sound:true},store.get('settings',{}));
+let setup=Object.assign({diff:'normal',players:[{name:'Player 1'},{name:'Player 2'}]},store.get('setup',{}));
+setup={diff:['easy','normal','hard'].includes(setup.diff)?setup.diff:'normal',players:(setup.players||[]).map(p=>({name:String(p.name??'')}))};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const TARGET=6; // always 6 (SPEC §6)
+// the page's messages (fixed text is in the markup); plain until the user gives their own (SPEC §1)
+const MSG={
+  no3d:'The 3D engine did not load. Check your connection and reload.',
+  turn:n=>n+"'s turn",corpses3:'3 corpses',tiebreak:'Tiebreak: most points this turn',
+  tiebreakStart:'Tiebreak! Most points this turn',stillTied:'Still tied! Most points this turn',
+  pts:p=>p===1?'1 PT':p+' PTS',lateIn:'Late in!',allIn:'All three in',eachTower:'One in each tower',
+  winner:n=>n+' wins',corpsesLeft:n=>n+' corpses left',alive:'This corpse is alive',
+  round:r=>`Round ${r} · first to ${TARGET}`,tbBoard:'Tiebreak · most points',
+  diff:{easy:'No live corpses.',normal:'Now and then a corpse is still alive.',hard:'Every corpse is alive.'},
+  noPlayers:'Add at least one player.',playerName:i=>`Player ${i} name`,remove:n=>'Remove '+n,
+  said:(name,pts,score)=>`${name}: ${pts===1?'1 point':pts+' points'}, ${score} in all`
+};
+
+if(!window.THREE||!window.CANNON){document.body.insertAdjacentHTML('beforeend','<div id="err3d"></div>');$('#err3d').textContent=MSG.no3d;throw new Error('libs missing')}
+
+/* ---------- renderer & scene ---------- */
+const canvas=$('#scene');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(50,1,.1,600);
+const CAM=new THREE.Vector3(0,17,23),LOOK=new THREE.Vector3(0,1,-12);
+camera.position.copy(CAM);camera.lookAt(LOOK);
+const UP=new THREE.Vector3(0,1,0);
+const V3=a=>new CANNON.Vec3(a[0],a[1],a[2]);
+const add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul3=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+function tex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}t.anisotropy=8;return t}
+// colours are picked by eye (sRGB), so convert them for the renderer's linear lighting
+const lin=c=>new THREE.Color(c).convertSRGBToLinear();
+const std=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:lin(c),roughness:.85},o));
+function speckle(g,w,h,n,cols,size){for(let i=0;i<n;i++){g.fillStyle=pick(cols);const s=Math.random()*size+1;g.fillRect(Math.random()*w,Math.random()*h,s,s)}}
+
+/* ---------- sky, light, ground ---------- */
+scene.background=tex(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3f7fc4');gr.addColorStop(.55,'#9cc7ea');gr.addColorStop(1,'#e8dcc0');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+scene.fog=new THREE.Fog(lin('#cfd9df'),90,330);
+scene.add(new THREE.HemisphereLight(lin('#cfe4ff'),lin('#7a6a45'),.75));
+const sun=new THREE.DirectionalLight(lin('#fff1d6'),2.3);sun.position.set(-30,50,20);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-32,right:32,top:34,bottom:-34,near:5,far:140});sun.shadow.bias=-.0005;
+sun.target.position.set(0,0,-20);scene.add(sun,sun.target);
+// steppe: dry grass and dirt, with a worn track up to the wall
+const groundTex=tex(512,512,(g,w,h)=>{g.fillStyle='#8c9a4e';g.fillRect(0,0,w,h);speckle(g,w,h,9000,['#7c8a42','#a1a85a','#6f7a3a','#b0a463','#8a7c4c'],3);for(let i=0;i<40;i++){g.fillStyle='rgba(120,98,60,.18)';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,rand(20,60),rand(10,30),Math.random()*3,0,7);g.fill()}},[60,60]);
+const groundMesh=new THREE.Mesh(new THREE.PlaneGeometry(600,600),std('#ffffff',{map:groundTex,roughness:1}));groundMesh.rotation.x=-Math.PI/2;groundMesh.receiveShadow=true;scene.add(groundMesh);
+const dirt=new THREE.Mesh(new THREE.PlaneGeometry(7,30),std('#8a7550',{roughness:1,transparent:true,opacity:.55,depthWrite:false}));dirt.rotation.x=-Math.PI/2;dirt.position.set(0,.01,-10);dirt.receiveShadow=true;scene.add(dirt);
+// far hills and mountains
+[[-140,-260,90,26,'#8f9a6a'],[60,-280,120,30,'#93a070'],[200,-240,80,20,'#8a9566'],[-260,-200,90,24,'#909c6c']].forEach(([x,z,r,h,c])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),std(c,{roughness:1}));m.scale.set(r,h,r*.6);m.position.set(x,0,z);scene.add(m)});
+[[-60,-380,70,80],[40,-400,90,110],[150,-370,60,70],[-180,-360,60,64]].forEach(([x,z,r,h])=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),std('#8c97a8',{roughness:1,flatShading:true}));m.position.set(x,h/2-4,z);scene.add(m)});
+
+/* ---------- physics ---------- */
+const world=new CANNON.World();
+world.gravity.set(0,-9.82,0);world.broadphase=new CANNON.NaiveBroadphase();world.solver.iterations=14;
+const M={flesh:new CANNON.Material('flesh'),ground:new CANNON.Material('ground'),stone:new CANNON.Material('stone'),iron:new CANNON.Material('iron')};
+const cm=(a,b,f,r)=>world.addContactMaterial(new CANNON.ContactMaterial(a,b,{friction:f,restitution:r}));
+cm(M.flesh,M.ground,.8,.05);cm(M.flesh,M.stone,.55,.12);cm(M.flesh,M.iron,.3,.1);cm(M.flesh,M.flesh,.6,.05);
+const ground=new CANNON.Body({mass:0,material:M.ground});ground.addShape(new CANNON.Plane());ground.quaternion.setFromAxisAngle(new CANNON.Vec3(1,0,0),-Math.PI/2);world.addBody(ground);
+
+/* ---------- wall and towers (SPEC §4) ---------- */
+// sizes in metres; numbers to tune (Claude's call)
+const WALL={z:-16,thick:2,h:4.5,half:60,merlon:[1.2,1,1.4],gap:2.2,spike:{r:.09,h:.7}};
+const TOWER={rOut:2.4,rIn:1.9,h:7,pit:1.2,merlon:.8,segs:16};
+const TOWERS=[{x:0,z:-21},{x:-4.5,z:-27},{x:4.5,z:-27}]; // one near in the middle, two behind (user)
+const brick=(base,mort)=>tex(256,256,(g,w,h)=>{g.fillStyle=mort;g.fillRect(0,0,w,h);const rows=8,bw=64,bh=h/rows;for(let r=0;r<rows;r++)for(let c=-1;c<5;c++){const x=c*bw+(r%2)*bw/2,v=Math.random()*24-12;g.fillStyle=`hsl(30,4%,${parseInt(base)+v*.4}%)`;g.fillRect(x+3,r*bh+3,bw-6,bh-6)}speckle(g,w,h,1600,['rgba(0,0,0,.12)','rgba(255,255,255,.08)'],3)});
+const wallTex=brick('48','#3a3a3d');wallTex.wrapS=wallTex.wrapT=THREE.RepeatWrapping;
+const stoneMat=(rx,ry)=>{const t=wallTex.clone();t.needsUpdate=true;t.repeat.set(rx,ry);return std('#ffffff',{map:t})};
+const stoneBody=b=>{b.stone=true;world.addBody(b);return b};
+{
+  const wall=new THREE.Mesh(new THREE.BoxGeometry(WALL.half*2,WALL.h,WALL.thick),stoneMat(WALL.half/2,WALL.h/3));
+  wall.position.set(0,WALL.h/2,WALL.z);wall.castShadow=wall.receiveShadow=true;scene.add(wall);
+  const wb=new CANNON.Body({mass:0,material:M.stone});wb.addShape(new CANNON.Box(new CANNON.Vec3(WALL.half,WALL.h/2,WALL.thick/2)));wb.position.set(0,WALL.h/2,WALL.z);stoneBody(wb);
+  const [mw,mh,md]=WALL.merlon,mGeo=new THREE.BoxGeometry(mw,mh,md),mMat=stoneMat(.5,.4);
+  const spikeGeo=new THREE.ConeGeometry(WALL.spike.r,WALL.spike.h,8),ironMat=std('#2c2c30',{metalness:.7,roughness:.45});
+  const spikeShape=new CANNON.Box(new CANNON.Vec3(WALL.spike.r,WALL.spike.h/2,WALL.spike.r));
+  for(let x=-WALL.half+1;x<WALL.half;x+=WALL.gap){
+    const m=new THREE.Mesh(mGeo,mMat);m.position.set(x,WALL.h+mh/2,WALL.z);m.castShadow=m.receiveShadow=true;scene.add(m);
+    const mb=new CANNON.Body({mass:0,material:M.stone});mb.addShape(new CANNON.Box(new CANNON.Vec3(mw/2,mh/2,md/2)));mb.position.set(x,WALL.h+mh/2,WALL.z);stoneBody(mb);
+    // spikes on the merlons (SPEC §4): a limb that hits one can be torn off
+    if(Math.abs(x)<26)for(const dx of [-.35,.35]){const s=new THREE.Mesh(spikeGeo,ironMat);s.position.set(x+dx,WALL.h+mh+WALL.spike.h/2,WALL.z);s.castShadow=true;scene.add(s);
+      const sb=new CANNON.Body({mass:0,material:M.iron});sb.addShape(spikeShape);sb.position.set(x+dx,WALL.h+mh+WALL.spike.h/2,WALL.z);sb.spike=true;world.addBody(sb)}
+  }
+}
+// A tower: solid stone up to a pit, then a ring wall with merlons. The pit is what a corpse lands in.
+const floorY=TOWER.h-TOWER.pit;
+function buildTower(T,i){
+  T.i=i;const g=new THREE.Group();g.position.set(T.x,0,T.z);scene.add(g);
+  const circ=2*Math.PI*TOWER.rOut;
+  const outer=new THREE.Mesh(new THREE.CylinderGeometry(TOWER.rOut,TOWER.rOut*1.06,TOWER.h,32,1,true),stoneMat(circ/4,TOWER.h/3));outer.position.y=TOWER.h/2;outer.castShadow=outer.receiveShadow=true;g.add(outer);
+  const inner=new THREE.Mesh(new THREE.CylinderGeometry(TOWER.rIn,TOWER.rIn,TOWER.pit,32,1,true),std('#4a4a4e',{side:THREE.BackSide,map:wallTex}));inner.position.y=floorY+TOWER.pit/2;inner.receiveShadow=true;g.add(inner);
+  const rim=new THREE.Mesh(new THREE.RingGeometry(TOWER.rIn,TOWER.rOut,32),std('#6d6c70'));rim.rotation.x=-Math.PI/2;rim.position.y=TOWER.h;rim.receiveShadow=true;g.add(rim);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(TOWER.rIn,32),std('#3a3634'));floor.rotation.x=-Math.PI/2;floor.position.y=floorY+.01;floor.receiveShadow=true;g.add(floor);
+  const b=new CANNON.Body({mass:0,material:M.stone});b.position.set(T.x,0,T.z);
+  const cyl=new CANNON.Cylinder(TOWER.rOut,TOWER.rOut,floorY,16),q=new CANNON.Quaternion();q.setFromAxisAngle(new CANNON.Vec3(1,0,0),-Math.PI/2); // cannon's cylinders stand along z
+  b.addShape(cyl,new CANNON.Vec3(0,floorY/2,0),q);
+  const n=TOWER.segs,mid=(TOWER.rIn+TOWER.rOut)/2,half=[TOWER.rOut*Math.sin(Math.PI/n)+.04,0,(TOWER.rOut-TOWER.rIn)/2];
+  const mGeo=new THREE.BoxGeometry(half[0]*2*.8,TOWER.merlon,half[2]*2),mMat=stoneMat(.4,.3);
+  for(let k=0;k<n;k++){
+    const a=k/n*Math.PI*2,tall=k%2===0,hh=(TOWER.pit+(tall?TOWER.merlon:0))/2,qq=new CANNON.Quaternion();qq.setFromAxisAngle(new CANNON.Vec3(0,1,0),a);
+    b.addShape(new CANNON.Box(new CANNON.Vec3(half[0],hh,half[2])),new CANNON.Vec3(Math.sin(a)*mid,floorY+hh,Math.cos(a)*mid),qq);
+    if(tall){const m=new THREE.Mesh(mGeo,mMat);m.position.set(Math.sin(a)*mid,TOWER.h+TOWER.merlon/2,Math.cos(a)*mid);m.rotation.y=a;m.castShadow=true;g.add(m)}
+  }
+  stoneBody(b);T.body=b;
+  // a red banner on each tower
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.2,6),std('#3b2a1a'));pole.position.set(-TOWER.rOut+.25,TOWER.h+1.6,-.3);g.add(pole);
+  const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.8,6,1),std('#c41e24',{side:THREE.DoubleSide,roughness:.9}));flag.position.set(-TOWER.rOut+.25+.66,TOWER.h+2.75,-.3);g.add(flag);T.flag=flag;
+}
+TOWERS.forEach(buildTower);
+
+/* ---------- catapult (SPEC §7) ----------
+   A wooden torsion catapult. The arm turns on an axle: pulled down past flat to set power, it swings up and
+   forward on release and the corpse leaves the bucket at RELEASE. The whole catapult turns on its base to aim. */
+const CAT={pivot:[0,1.6,.3],arm:4.5,loaded:-.12,pullDown:.32,release:1.95,stop:2.2,swing:20,reload:3};
+const wood=std('#7a5232',{roughness:.8}),woodDark=std('#553820',{roughness:.85}),rope=std('#b9a27a',{roughness:1});
+const catapult=new THREE.Group();scene.add(catapult);
+{
+  const beam=(w,h,d,x,y,z,mat=wood)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;catapult.add(m);return m};
+  beam(.28,.3,4.4,-.9,.7,0);beam(.28,.3,4.4,.9,.7,0);beam(2.1,.25,.28,0,.7,-1.9);beam(2.1,.25,.28,0,.7,1.9);beam(2.1,.25,.28,0,.7,.3);
+  beam(.22,2.6,.22,-.8,1.8,-.7,woodDark);beam(.22,2.6,.22,.8,1.8,-.7,woodDark);
+  const stopBar=beam(1.9,.3,.3,0,3.05,-.7);stopBar.material=woodDark;
+  const brace=(x)=>{const m=beam(.16,2.2,.16,x,1.6,-.15,woodDark);m.rotation.x=.55};brace(-.8);brace(.8);
+  const skein=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,1.6,16),rope);skein.rotation.z=Math.PI/2;skein.position.set(...CAT.pivot);skein.castShadow=true;catapult.add(skein);
+  const wheelGeo=new THREE.CylinderGeometry(.55,.55,.18,18);
+  for(const x of [-1.12,1.12])for(const z of [-1.45,1.45]){const w=new THREE.Mesh(wheelGeo,woodDark);w.rotation.z=Math.PI/2;w.position.set(x,.55,z);w.castShadow=true;catapult.add(w)}
+}
+const armG=new THREE.Group();armG.position.set(...CAT.pivot);catapult.add(armG);
+{
+  const a=new THREE.Mesh(new THREE.BoxGeometry(.24,.24,CAT.arm),wood);a.position.z=CAT.arm/2;a.castShadow=true;armG.add(a);
+  const bucket=new THREE.Mesh(new THREE.CylinderGeometry(.62,.42,.42,14,1,true),woodDark);bucket.position.set(0,.3,CAT.arm);bucket.castShadow=true;armG.add(bucket);
+  const bottom=new THREE.Mesh(new THREE.CircleGeometry(.42,14),woodDark);bottom.rotation.x=-Math.PI/2;bottom.position.set(0,.1,CAT.arm);armG.add(bottom);
+}
+const arm={angle:CAT.loaded,state:'rest'}; // 'rest' (loaded and still), 'swing' (fired), 'reload'
+function setArm(a){arm.angle=a;armG.rotation.x=-a} // armG's +z is the arm; rotating by -a lifts it by a
+
+/* ---------- corpses (SPEC §5) ----------
+   A ragdoll of seven parts: head, chest, hips, two arms, two legs, built standing with feet at y = 0.
+   Each part is a few spheres; joints are point constraints with springs that pull limbs back towards rest. */
+const SH=[[-.25,1.42,0],[.25,1.42,0]],HAND=[[-.32,.8,.02],[.32,.8,.02]],HIP=[[-.11,.9,0],[.11,.9,0]],FOOT=[[-.13,.08,.03],[.13,.08,.03]];
+const ARMD=[0,1].map(s=>sub3(HAND[s],SH[s])),LEGD=[0,1].map(s=>sub3(FOOT[s],HIP[s]));
+const limb=(top,d,r,mass)=>({pos:add3(top,mul3(d,.5)),mass,limb:true,shapes:[[mul3(d,-.32),r],[[0,0,0],r],[mul3(d,.32),r],[mul3(d,.5),r*.9]]});
+const PART_DEF=[
+ {pos:[0,1.66,0],mass:5,shapes:[[[0,0,0],.14]]},
+ {pos:[0,1.3,0],mass:28,shapes:[[[0,.06,0],.2],[[0,-.1,0],.18]]},
+ {pos:[0,.98,0],mass:18,shapes:[[[0,0,0],.18]]},
+ ...[0,1].map(s=>limb(SH[s],ARMD[s],.065,4)),
+ ...[0,1].map(s=>limb(HIP[s],LEGD[s],.085,10))
+];
+// joint: child a hangs on parent b at pivot; a spring pulls the child's far point back to its resting place
+const JOINTS=[
+ {a:0,b:1,piv:[0,1.52,0],far:[0,.14,0],k:2400,c:70},
+ {a:2,b:1,piv:[0,1.1,0],far:[0,-.14,0],k:14000,c:300},
+ {a:3,b:1,piv:SH[0],far:mul3(ARMD[0],.5),k:600,c:24},
+ {a:4,b:1,piv:SH[1],far:mul3(ARMD[1],.5),k:600,c:24},
+ {a:5,b:2,piv:HIP[0],far:mul3(LEGD[0],.5),k:2400,c:70},
+ {a:6,b:2,piv:HIP[1],far:mul3(LEGD[1],.5),k:2400,c:70}
+];
+const LIMBS=[3,4,5,6],CORE=[1,2],COM=[0,1.1,0];
+
+// Looks (Claude's call): cartoon, pale and greenish skin, ragged tunics, wounds; some wear a helmet, some have
+// arrows in them. Dead eyes are crosses; a live corpse has wide open eyes.
+const SKINS=['#b9c49a','#c9c2a0','#a9b68f','#c4b29a','#9fae8e'],TUNICS=['#7d2a22','#3e4f6b','#5b4a2c','#2f5a3f','#6b3a5e','#7a6a4a'],PANTS=['#3d342a','#2e2b2c','#4a3b2a','#33373f'],HAIRS=['#2a1f17','#5a3c22','#1a1a1a','#8a8478'];
+const gore={red:std('#a8100f',{roughness:.35}),dark:std('#5e0706',{roughness:.5}),bone:std('#efe7d2',{roughness:.6})};
+let lastTunic=null;
+function newLook(){let tunic;do tunic=pick(TUNICS);while(tunic===lastTunic);lastTunic=tunic;return {skin:pick(SKINS),tunic,pants:pick(PANTS),hair:Math.random()<.75?pick(HAIRS):null,helmet:Math.random()<.35,arrows:Math.floor(rand(0,2.6)),gash:Math.random()<.5}}
+const geo={sph:new THREE.SphereGeometry(1,18,12),cyl:new THREE.CylinderGeometry(1,1,1,12),box:new THREE.BoxGeometry(1,1,1),cone:new THREE.ConeGeometry(1,1,12),cap:new THREE.CircleGeometry(1,14)};
+function mk(g,mat,sx,sy,sz){const m=new THREE.Mesh(g,mat);m.scale.set(sx,sy??sx,sz??sx);m.castShadow=true;return m}
+const at=(m,x,y,z)=>{m.position.set(x,y,z);return m};
+const along=(m,d)=>{m.quaternion.setFromUnitVectors(UP,new THREE.Vector3(...d).normalize());return m};
+// a corpse's drawing: one group per part, placed from its physics body (or posed in the bucket)
+function corpseVisual(look){
+  const skin=std(look.skin,{roughness:.7}),tunic=std(look.tunic),pants=std(look.pants),boot=std('#2a2018'),hairM=look.hair?std(look.hair):null;
+  const v={g:new THREE.Group(),parts:[],mats:[skin,tunic,pants,boot,hairM].filter(Boolean),stumps:[]};scene.add(v.g);
+  const parts=PART_DEF.map(()=>{const p=new THREE.Group();v.g.add(p);return p});v.parts=parts;
+  // head
+  const H=parts[0];H.add(mk(geo.sph,skin,.14,.15,.14));
+  if(look.helmet){H.add(at(mk(geo.sph,std('#6f6f74',{metalness:.6,roughness:.4}),.15,.1,.15),0,.03,0));H.add(at(mk(geo.cone,std('#6f6f74',{metalness:.6,roughness:.4}),.05,.14,.05),0,.17,0))}
+  else if(hairM)H.add(at(mk(geo.sph,hairM,.145,.09,.145),0,.05,-.01));
+  const eyeW=std('#f4f1e8',{roughness:.4}),pup=std('#111');
+  v.deadEyes=new THREE.Group();v.liveEyes=new THREE.Group();H.add(v.deadEyes,v.liveEyes);
+  for(const s of [-1,1]){
+    for(const r of [.7,-.7]){const x=mk(geo.box,pup,.045,.01,.01);x.position.set(s*.05,.03,.13);x.rotation.z=r;v.deadEyes.add(x)}
+    v.liveEyes.add(at(mk(geo.sph,eyeW,.035),s*.05,.03,.12));v.liveEyes.add(at(mk(geo.sph,pup,.014),s*.05,.03,.152));
+  }
+  v.liveEyes.visible=false;
+  v.mouth=at(mk(geo.sph,std('#3a0d0b'),.04,.012,.02),0,-.065,.125);H.add(v.mouth);
+  if(look.gash){const g2=mk(geo.box,gore.red,.09,.02,.02);g2.position.set(.06,.09,.11);g2.rotation.z=.5;H.add(g2)}
+  // chest and hips
+  const C=parts[1];C.add(at(mk(geo.sph,tunic,.23,.27,.16),0,0,0));C.add(at(mk(geo.cyl,std('#3a2a1a'),.2,.05,.15),0,-.22,0));
+  for(let i=0;i<2;i++){const w=mk(geo.sph,gore.red,.05,.06,.02);w.position.set(rand(-.12,.12),rand(-.12,.12),.15);C.add(w)}
+  for(let i=0;i<look.arrows;i++){const a=new THREE.Group(),sh=mk(geo.cyl,std('#6a4a2a'),.012,.55,.012);sh.position.y=.27;a.add(sh);a.add(at(mk(geo.cone,std('#d9d4c8'),.04,.12,.012),0,.55,0));a.position.set(rand(-.1,.1),rand(-.08,.12),.12);a.rotation.set(rand(.9,1.4),rand(-.4,.4),rand(-.3,.3));C.add(a);C.add(at(mk(geo.sph,gore.dark,.03,.03,.01),a.position.x,a.position.y,.155))}
+  const P=parts[2];P.add(mk(geo.sph,pants,.2,.15,.15));
+  // arms and legs: drawn along their own direction, with a hidden bloody stump at the top for when they come off
+  [0,1].forEach(s=>{
+    const A=parts[3+s],len=Math.hypot(...ARMD[s]);
+    A.add(along(mk(geo.cyl,skin,.06,len*.95,.06),ARMD[s]));
+    A.add(at(along(mk(geo.cyl,tunic,.075,len*.4,.075),ARMD[s]),...mul3(ARMD[s],-.28)));
+    A.add(at(mk(geo.sph,skin,.065),...mul3(ARMD[s],.5)));
+    const L=parts[5+s],ll=Math.hypot(...LEGD[s]);
+    L.add(along(mk(geo.cyl,pants,.085,ll*.95,.085),LEGD[s]));
+    L.add(at(mk(geo.box,boot,.13,.12,.24),LEGD[s][0]*.5,LEGD[s][1]*.5+.02,LEGD[s][2]*.5+.05));
+  });
+  LIMBS.forEach(i=>{const d=i<5?ARMD[i-3]:LEGD[i-5],r=i<5?.07:.09,top=mul3(d,-.5);
+    const st=new THREE.Group();st.add(along(mk(geo.cyl,gore.red,r,.03,r),d));st.add(at(mk(geo.sph,gore.bone,r*.45),...mul3(d,-.02)));st.position.set(...top);st.visible=false;parts[i].add(st);
+    const pi=i<5?1:2,piv=i<5?SH[i-3]:HIP[i-5],sock=new THREE.Group();sock.add(at(mk(geo.sph,gore.red,r*1.05,r*1.05,r*1.05),0,0,0));sock.position.set(...sub3(piv,PART_DEF[pi].pos));sock.visible=false;parts[pi].add(sock);
+    v.stumps[i]=[st,sock]});
+  return v;
+}
+function disposeVisual(v){scene.remove(v.g);v.mats.forEach(m=>m.dispose())}
+// pose a visual from one rigid transform (the corpse in the bucket)
+const _p=new THREE.Vector3(),_q=new THREE.Quaternion();
+function drawPose(v,P,Q){v.parts.forEach((p,i)=>{p.position.set(...PART_DEF[i].pos).applyQuaternion(Q).add(P);p.quaternion.copy(Q)})}
+function drawBodies(c){c.bodies.forEach((b,i)=>{const p=c.v.parts[i];p.position.set(b.position.x,b.position.y,b.position.z);p.quaternion.set(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w)})}
+
+const corpses=[];
+function spawnCorpse(P,Q,vel,omega,look,live){
+  const v=corpseVisual(look),com=new THREE.Vector3(...COM).applyQuaternion(Q).add(P);
+  const c={v,look,live,age:0,still:0,landed:!vel,state:'pose',phase:Math.random()*9,torn:[],sndCD:0,screamT:0,side:0};
+  c.bodies=PART_DEF.map((def,i)=>{
+    const b=new CANNON.Body({mass:def.mass,material:M.flesh,linearDamping:.01,angularDamping:.3});
+    def.shapes.forEach(([o,r])=>b.addShape(new CANNON.Sphere(r),V3(o)));
+    const wp=new THREE.Vector3(...def.pos).applyQuaternion(Q).add(P);b.position.set(wp.x,wp.y,wp.z);b.quaternion.set(Q.x,Q.y,Q.z,Q.w);
+    if(vel){const w=omega.clone().cross(wp.clone().sub(com)).add(vel);b.velocity.set(w.x,w.y,w.z);b.angularVelocity.set(omega.x,omega.y,omega.z)}
+    b.addEventListener('collide',e=>hit(c,i,b,e));
+    world.addBody(b);return b;
+  });
+  c.cons=JOINTS.map(j=>{const k=new CANNON.PointToPointConstraint(c.bodies[j.a],V3(sub3(j.piv,PART_DEF[j.a].pos)),c.bodies[j.b],V3(sub3(j.piv,PART_DEF[j.b].pos)));k.collideConnected=false;world.addConstraint(k);return k});
+  c.springs=JOINTS.map(j=>({A:c.bodies[j.a],B:c.bodies[j.b],la:V3(j.far),lb:V3(sub3(add3(PART_DEF[j.a].pos,j.far),PART_DEF[j.b].pos)),k:j.k,c:j.c,on:true}));
+  drawBodies(c);corpses.push(c);return c;
+}
+function clearCorpses(){corpses.splice(0).forEach(c=>{c.cons.forEach(k=>world.removeConstraint(k));c.bodies.forEach(b=>world.remove(b));disposeVisual(c.v)});tears.length=0}
+const _a=new CANNON.Vec3(),_b=new CANNON.Vec3();
+function applySpring(s){
+  if(!s.on)return;
+  s.A.pointToWorldFrame(s.la,_a);s.B.pointToWorldFrame(s.lb,_b);
+  const va=s.A.velocity.vadd(s.A.angularVelocity.cross(_a.vsub(s.A.position))),vb=s.B.velocity.vadd(s.B.angularVelocity.cross(_b.vsub(s.B.position)));
+  const f=_a.vsub(_b).scale(-s.k).vsub(va.vsub(vb).scale(s.c));
+  s.A.applyForce(f,_a.clone());s.B.applyForce(f.negate(),_b.clone());
+}
+
+/* ---------- limbs coming off (SPEC §5) ----------
+   A hard hit of the body on the wall or a tower can tear a limb off; a limb that hits a spike can be torn off,
+   and that sends the body spinning. Tears are queued in the collision and done after the physics step. Numbers
+   to tune (Claude's call). */
+const TEAR={impact:9,chance:.55,spikeMin:3,spikeChance:.8,spin:9};
+const tears=[];
+function hit(c,i,b,e){
+  const iv=Math.abs(e.contact.getImpactVelocityAlongNormal()),other=e.body;
+  if(other.material!==M.flesh)c.landed=true;
+  if(iv>1.5&&c.sndCD<=0){c.sndCD=.08;sfx.impact(other,iv)}
+  if(other.spike&&PART_DEF[i].limb&&iv>TEAR.spikeMin&&Math.random()<TEAR.spikeChance)tears.push({c,i,spin:true});
+  else if(other.stone&&!PART_DEF[i].limb&&iv>TEAR.impact&&Math.random()<TEAR.chance){const on=LIMBS.filter(j=>!c.torn.includes(j));if(on.length)tears.push({c,i:pick(on),spin:false})}
+  if(iv>7&&!PART_DEF[i].limb)bleed(b.position,6+iv,b.velocity);
+}
+function doTears(){
+  while(tears.length){
+    const {c,i,spin}=tears.shift();if(c.torn.includes(i)||!corpses.includes(c))continue;
+    c.torn.push(i);const j=JOINTS.findIndex(J=>J.a===i);world.removeConstraint(c.cons[j]);c.springs[j].on=false;
+    c.v.stumps[i].forEach(s=>s.visible=true);
+    const pb=c.bodies[i<5?1:2];bleed(pb.position,40,c.bodies[i].velocity);sfx.splat(1);
+    if(spin){const ax=new CANNON.Vec3(rand(-1,1),rand(-1,1),rand(-1,1));ax.normalize();CORE.concat([0]).forEach(k=>{const w=c.bodies[k].angularVelocity;w.vadd(ax.scale(TEAR.spin),w)})}
+    if(c.live)scream(c,.8);
+  }
+}
+
+/* ---------- blood (SPEC §5) ----------
+   Drops fly, then leave a splat where they land (ground, wall top or a tower's pit) for the rest of the turn. */
+const BLOOD={max:900,splats:220,size:.12};
+const bGeo=new THREE.BufferGeometry(),bPos=new Float32Array(BLOOD.max*3);bGeo.setAttribute('position',new THREE.BufferAttribute(bPos,3));bGeo.setDrawRange(0,0);
+const bPoints=new THREE.Points(bGeo,new THREE.PointsMaterial({color:lin('#9a0b0a'),size:BLOOD.size,sizeAttenuation:true}));bPoints.frustumCulled=false;scene.add(bPoints);
+const drops=[];
+const splatMat=new THREE.MeshStandardMaterial({color:lin('#7d0a09'),roughness:.3,transparent:true,opacity:.92,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+const splats=new THREE.InstancedMesh(geo.cap,splatMat,BLOOD.splats);splats.count=0;splats.receiveShadow=true;scene.add(splats);
+const _m=new THREE.Matrix4(),_s=new THREE.Vector3(),_rq=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2);
+function bleed(p,n,v){for(let k=0;k<n&&drops.length<BLOOD.max;k++)drops.push({p:new THREE.Vector3(p.x,p.y,p.z),v:new THREE.Vector3(v.x*.2+rand(-3,3),v.y*.1+rand(1,5),v.z*.2+rand(-3,3))})}
+function surfaceAt(p){
+  for(const T of TOWERS){const dx=p.x-T.x,dz=p.z-T.z,r=Math.hypot(dx,dz);if(r<TOWER.rIn)return floorY;if(r<TOWER.rOut)return TOWER.h}
+  if(Math.abs(p.z-WALL.z)<WALL.thick/2&&Math.abs(p.x)<WALL.half)return WALL.h;
+  return 0;
+}
+function splat(p,y){if(splats.count>=BLOOD.splats)return;_s.setScalar(rand(.06,.28));_m.compose(new THREE.Vector3(p.x,y+.015,p.z),_rq,_s);splats.setMatrixAt(splats.count++,_m);splats.instanceMatrix.needsUpdate=true}
+function bloodTick(dt){
+  for(let k=drops.length-1;k>=0;k--){const d=drops[k];d.v.y-=9.82*dt;d.p.addScaledVector(d.v,dt);const y=surfaceAt(d.p);if(d.p.y<=y){if(Math.random()<.35)splat(d.p,y);drops.splice(k,1)}}
+  drops.forEach((d,k)=>{bPos[k*3]=d.p.x;bPos[k*3+1]=d.p.y;bPos[k*3+2]=d.p.z});bGeo.setDrawRange(0,drops.length);bGeo.attributes.position.needsUpdate=true;
+}
+function clearBlood(){drops.length=0;splats.count=0;bGeo.setDrawRange(0,0)}
+
+/* ---------- live corpses (SPEC §5) ----------
+   Before launch: twitches and groans in the bucket. In flight: wiggles, spins and drifts to one side, picked at
+   launch. Drift is a share of its weight; numbers to tune (Claude's call). */
+const LIVE={chance:1/6,drift:.07,wiggle:60,spin:3};
+const _f=new CANNON.Vec3();
+world.addEventListener('preStep',()=>{
+  const t=clock.elapsedTime;
+  for(const c of corpses){
+    c.springs.forEach(applySpring);
+    if(c.live&&c.state==='flying'&&!c.landed){
+      for(const i of LIMBS){if(c.torn.includes(i))continue;const b=c.bodies[i],ph=c.phase+t*13+i*1.7;_f.set(Math.sin(ph)*LIVE.wiggle,Math.cos(ph*1.3)*LIVE.wiggle,Math.sin(ph*.7)*LIVE.wiggle);b.applyForce(_f,b.position)}
+      const tot=79*9.82*LIVE.drift*c.side;_f.set(Math.cos(c.yaw)*tot,0,-Math.sin(c.yaw)*tot);c.bodies[1].applyForce(_f,c.bodies[1].position);
+    }
+  }
+});
+
+/* ---------- towers: body in (SPEC §6) ----------
+   A corpse counts when its body (chest and hips), its whole size included, is inside a tower's pit and below the
+   top; head, arms and legs may stick out. */
+const _cv=new CANNON.Vec3();
+function towerFor(c){
+  const inside=(T,b,k)=>{b.pointToWorldFrame(b.shapeOffsets[k],_cv);const r=b.shapes[k].radius,dx=_cv.x-T.x,dz=_cv.z-T.z,rr=TOWER.rIn-r;return dx*dx+dz*dz<=rr*rr&&_cv.y+r<=TOWER.h+.02&&_cv.y>floorY-.5};
+  return TOWERS.find(T=>CORE.every(i=>c.bodies[i].shapes.every((_,k)=>inside(T,c.bodies[i],k))))||null;
+}
+const coreSpeed=c=>Math.max(...CORE.map(i=>c.bodies[i].velocity.length()));
+
+/* ---------- aiming and launching ---------- */
+const aim={yaw:0,power:0,active:false};
+// Power sets the square of the speed, so each step of power adds about the same distance (as Baby Toss, SPEC §8).
+// With these numbers the near tower is at about 0.40 power and the back towers about 0.65.
+const LAUNCH={min:10,max:19,pitch:.85,scatter:.008,aimMax:.32,spin:[2,4.5]};
+const launchSpeed=()=>Math.sqrt(LAUNCH.min**2+aim.power*(LAUNCH.max**2-LAUNCH.min**2));
+const forward=yaw=>new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+// the corpse in the bucket: lying across it, face up, head to one side and legs dangling over the other
+const _rx=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0))),_tip=new THREE.Vector3(),_n=new THREE.Vector3();
+function bucketPose(){
+  catapult.updateMatrixWorld(true);
+  armG.localToWorld(_tip.set(0,.4,CAT.arm));
+  const Q=new THREE.Quaternion();armG.getWorldQuaternion(Q);Q.multiply(_rx);
+  const P=_tip.clone().sub(new THREE.Vector3(...COM).applyQuaternion(Q));
+  return {P,Q};
+}
+// the guide on the ground shows where the shot heads, never where it lands (as Baby Toss, SPEC §8)
+const aimLine=new THREE.Mesh(new THREE.PlaneGeometry(.12,16),new THREE.MeshBasicMaterial({map:tex(8,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h*.55)},[1,10]),transparent:true,opacity:.75,depthWrite:false}));
+aimLine.geometry.rotateX(-Math.PI/2);aimLine.geometry.translate(0,0,-11);const aimG=new THREE.Group();aimG.add(aimLine);aimG.position.y=.03;aimG.visible=false;scene.add(aimG);
+function showGuide(on){aimG.visible=on;$('#meter').hidden=!on;if(!on)return;aimG.rotation.y=aim.yaw;$('#meter i').style.height=(aim.power*100).toFixed(0)+'%'}
+
+/* ---------- sound (SPEC §10) ----------
+   All made by the page. A gentle limiter on everything. */
+let ac=null,master=null,noiseBuf=null;
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createDynamicsCompressor();master.threshold.value=-14;master.ratio.value=6;master.connect(ac.destination);noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+const on=()=>settings.sound&&ac;
+function env(g,t,a,peak,dec){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function noise(t,type,freq,q,peak,dec,rate=1){const s=ac.createBufferSource();s.buffer=noiseBuf;s.playbackRate.value=rate;const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=ac.createGain();env(g,t,.004,peak,dec);s.connect(f).connect(g).connect(master);s.start(t,Math.random()*.5);s.stop(t+dec+.1)}
+function tone(t,type,f0,f1,peak,dec,a=.005){const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dec);const g=ac.createGain();env(g,t,a,peak,dec);o.connect(g).connect(master);o.start(t);o.stop(t+a+dec+.05)}
+// a voice: a buzzy source through two vowel formants, with a wavering pitch
+function voice(t,dur,f0,f1,vol,formants,wob){
+  const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f1,t+dur);
+  const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=wob[0];lg.gain.value=wob[1];lfo.connect(lg).connect(o.frequency);
+  const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.08);g.gain.setValueAtTime(vol,t+dur*.7);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  formants.forEach(([f,q,k])=>{const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const fg=ac.createGain();fg.gain.value=k;o.connect(bp).connect(fg).connect(g)});
+  g.connect(master);o.start(t);lfo.start(t);o.stop(t+dur+.05);lfo.stop(t+dur+.05);
+}
+const sfx={
+  impact(other,v){if(!on())return;const t=ac.currentTime,vol=Math.min(.5,v*.035);
+    if(other.material===M.ground){noise(t,'lowpass',260,.7,vol*1.4,.18);tone(t,'sine',90,45,vol*.8,.15)}
+    else if(other.spike){noise(t,'bandpass',2600,6,vol*.6,.12);tone(t,'triangle',900,700,vol*.25,.25)}
+    else if(other.stone){noise(t,'bandpass',900,1.4,vol,.12);tone(t,'sine',140,70,vol*.6,.12)}
+    else noise(t,'lowpass',400,.7,vol*.8,.12);
+    if(v>8)this.splat(Math.min(1,v/16))},
+  splat(k){if(!on())return;const t=ac.currentTime;noise(t,'bandpass',700,1.8,.35*k,.22,.6);noise(t+.03,'lowpass',300,1,.25*k,.15)},
+  thunk(){if(!on())return;const t=ac.currentTime;tone(t,'sine',110,38,.55,.45);noise(t,'lowpass',700,1,.4,.25);noise(t+.12,'bandpass',1800,3,.12,.3,.7)},
+  creak(){if(!on())return;const t=ac.currentTime;tone(t,'sawtooth',rand(140,180),rand(110,130),.04,.18,.03)},
+  score(p){if(!on())return;const t=ac.currentTime,notes=[392,523,659,784];for(let i=0;i<Math.min(4,1+p);i++)tone(t+i*.09,'triangle',notes[i],notes[i]*.99,.18,.25)},
+  groan(){if(!on())return;const t=ac.currentTime,f=rand(85,110);voice(t,rand(.9,1.4),f,f*.8,.32,[[520,4,1],[900,5,.5]],[5,4])},
+  scream(k=1){if(!on())return;const t=ac.currentTime,f=rand(340,460);voice(t,rand(1.1,1.6)*k,f*1.25,f,.3,[[850,5,1],[1250,6,.7]],[6.5,28]);noise(t,'highpass',2500,.7,.03,1)}
+};
+function scream(c,k){if(c.screamT>0)return;c.screamT=1.2*k;sfx.scream(k)}
+
+/* ---------- game state ----------
+   The rules (SPEC §6) are plain functions on S: they never touch three.js. */
+const S={phase:'menu',players:[],turn:0,pos:0,round:0,tb:null,left:3,ins:[],liveUsed:false,live:false,flying:null,pending:null,wait:0,paused:false,first:true};
+const current=()=>S.players[S.turn];
+const order=()=>S.tb?S.tb.players:S.players.map((_,i)=>i);
+// Is the next corpse alive? Easy: never. Normal: 1 in 6, never more than one a turn. Hard: always. (SPEC §5)
+function nextIsLive(){if(setup.diff==='hard')return true;if(setup.diff==='easy'||S.liveUsed)return false;return Math.random()<LIVE.chance}
+// A corpse landed in tower `i` this turn: 1 point, +1 when it's the third in, +1 more if one is in each tower.
+function scoreCorpse(i){
+  S.ins.push(i);let pts=1,allIn=false,each=false;
+  if(S.ins.length===3){pts++;allIn=true;if(new Set(S.ins).size===3){pts++;each=true}}
+  return {pts,allIn,each};
+}
+function addPoints(pts){if(S.tb)S.tb.pts[S.turn]=(S.tb.pts[S.turn]||0)+pts;else current().score+=pts}
+// After each turn: the next player, or the round is over (everyone has had the same number of turns). Someone on
+// 6 or more with the most points wins; a tie for the most goes to tiebreak turns. Returns {winner} or {next, sub}.
+function nextTurn(){
+  const ord=order();S.pos++;
+  if(S.pos<ord.length)return {next:ord[S.pos]};
+  let sub;
+  if(S.tb){const best=Math.max(...S.tb.players.map(i=>S.tb.pts[i]||0)),lead=S.tb.players.filter(i=>(S.tb.pts[i]||0)===best);if(lead.length===1)return {winner:lead[0]};S.tb={players:lead,pts:{}};sub=MSG.stillTied}
+  else{const best=Math.max(...S.players.map(p=>p.score));if(best>=TARGET){const lead=S.players.map((p,i)=>p.score===best?i:-1).filter(i=>i>=0);if(lead.length===1)return {winner:lead[0]};S.tb={players:lead,pts:{}};sub=MSG.tiebreakStart}}
+  S.round++;S.pos=0;return {next:order()[0],sub};
+}
+function startGame(){
+  S.players=setup.players.map(p=>({name:p.name.trim()||'Player',score:0}));
+  S.pos=0;S.turn=0;S.round=0;S.tb=null;S.first=true;$('#menu').hidden=true;closeDlg('#over');$('#hud').hidden=false;startTurn();
+}
+function startTurn(sub){
+  clearCorpses();clearBlood();S.pending=null;S.flying=null;S.left=3;S.ins=[];S.liveUsed=false;
+  $('#bannerName').textContent=MSG.turn(current().name);$('#bannerSub').textContent=sub||(S.tb?MSG.tiebreak:MSG.corpses3);$('#banner').hidden=false;
+  say(MSG.turn(current().name)+'. '+$('#bannerSub').textContent);
+  S.phase='banner';S.wait=1.4;hud();
+}
+let held=null,heldLook=null;
+function readyLaunch(){
+  S.live=nextIsLive();if(S.live&&setup.diff==='normal')S.liveUsed=true;
+  heldLook=newLook();if(held)disposeVisual(held);held=corpseVisual(heldLook);setEyes(held,S.live,false);held.twitch=0;held.groan=rand(.4,1.2);
+  S.phase='aim';aim.yaw=catapult.rotation.y;aim.power=0;$('#hint').hidden=!S.first;
+  if(S.live)say(MSG.alive);hud();
+}
+function launch(){
+  if(aim.power<.06){showGuide(false);aim.active=false;setArmFromAim();return}
+  audio();S.phase='swing';arm.state='swing';aim.active=false;showGuide(false);sfx.thunk();
+  S.left--;S.first=false;$('#hint').hidden=true;hud();
+}
+// the arm has reached the release point: the corpse leaves the bucket
+function release(){
+  const {P,Q}=bucketPose(),sc=LAUNCH.scatter,yaw=aim.yaw+rand(-1,1)*sc,pitch=LAUNCH.pitch+rand(-1,1)*sc;
+  const sp=launchSpeed()*(1+rand(-1,1)*sc),f=forward(yaw),v=f.clone().multiplyScalar(Math.cos(pitch)*sp);v.y=Math.sin(pitch)*sp;
+  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),omega=right.multiplyScalar(-rand(...LAUNCH.spin));
+  if(S.live)omega.add(new THREE.Vector3(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(LIVE.spin));
+  const c=spawnCorpse(P,Q,v,omega,heldLook,S.live);c.state='flying';c.yaw=yaw;c.side=Math.random()<.5?-1:1;setEyes(c.v,S.live,false);S.flying=c;
+  if(c.live)scream(c,1);
+  disposeVisual(held);held=null;S.phase='flying';
+}
+/* Watching the field until the turn ends (SPEC §6). A corpse's state: 'flying' (just launched), 'in' (scored,
+   keeps its point), 'out' (stopped outside a tower; can still be late in), 'gone' (off the field), 'pose' (the
+   menu picture). */
+const STOPPED=.5; // seconds a corpse must be still to count as stopped
+const SAME_MOMENT=.35; // corpses that stop within this many seconds of each other score together
+const SETTLE_MAX=6; // the last corpse's turn waits at most this long for everything to stop
+const inPlay=c=>c.state!=='pose'&&c.state!=='gone';
+function watchField(dt){
+  for(const c of corpses){
+    if(!inPlay(c))continue;
+    c.still=coreSpeed(c)<.3?c.still+dt:0;
+    if(c.state==='flying'){
+      const b=c.bodies[1].position;
+      if(b.y<-3||Math.abs(b.x)>70||b.z<-90||b.z>30){c.state='gone';land(c,null)}
+      else if(c.still>STOPPED||c.age>12){const T=towerFor(c);c.state=T?'in':'out';land(c,T)}
+    }else if(c.state==='out'&&c.still>STOPPED){const T=towerFor(c);if(T){c.state='in';land(c,T,true)}}
+  }
+}
+function land(c,T,late){
+  const P=S.pending||(S.pending={pts:0,t:SAME_MOMENT,late:false,allIn:false,each:false,n:0});
+  if(T){const r=scoreCorpse(T.i);P.pts+=r.pts;P.n++;P.allIn=P.allIn||r.allIn;P.each=P.each||r.each;if(late)P.late=true}
+  if(c===S.flying){S.flying=null;S.phase='between';S.wait=1.5}
+}
+function resolvePending(){
+  const P=S.pending;S.pending=null;addPoints(P.pts);
+  const note=[P.each?MSG.eachTower:P.allIn?MSG.allIn:'',P.pts&&P.late?MSG.lateIn:''].filter(Boolean).join(' · ');
+  call(MSG.pts(P.pts),note);sfx.score(P.pts);
+  say(MSG.said(current().name,P.pts,S.tb?(S.tb.pts[S.turn]||0):current().score)+(note?'. '+note:''));
+  hud();
+}
+function call(text,note){const pop=$('#pop');pop.textContent=text;if(note){const s=document.createElement('small');s.textContent=note;pop.append(s)}pop.hidden=false;pop.classList.remove('show');void pop.offsetWidth;pop.classList.add('show')}
+function say(text){const s=$('#say');s.textContent='';setTimeout(()=>s.textContent=text,30)}
+function afterLaunch(){if(S.left>0)readyLaunch();else{S.phase='settling';S.wait=SETTLE_MAX}}
+function endTurn(){const r=nextTurn();if(r.winner!=null){S.turn=r.winner;S.phase='done';S.wait=.6}else{S.turn=r.next;startTurn(r.sub)}}
+function gameOver(){
+  S.phase='over';const w=current();$('#overH').textContent=MSG.winner(w.name);
+  $('#final').innerHTML=[w,...S.players.filter(s=>s!==w)].map(s=>`<li><span>${esc(s.name)}</span><span>${s.score}</span></li>`).join('');
+  $('#hud').hidden=true;openDlg('#over');
+}
+const skull='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.5 2 3 5.7 3 10.5c0 2.8 1.3 4.7 3 5.8V20c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2v-3.7c1.7-1.1 3-3 3-5.8C21 5.7 17.5 2 12 2z" fill="#e8e2d2"/><circle cx="8.6" cy="11" r="2.3" fill="#18171b"/><circle cx="15.4" cy="11" r="2.3" fill="#18171b"/><path d="M11 15.5h2l-1-2z" fill="#18171b"/><path d="M9 19v2M12 19v2M15 19v2" stroke="#18171b" stroke-width="1.3"/></svg>';
+function hud(){
+  if(!S.players.length)return;
+  $('#who').textContent=current().name;
+  $('#corpses').innerHTML=[0,1,2].map(i=>`<span class="${i<S.left?'':'used'}">${skull}</span>`).join('');
+  $('#corpses').setAttribute('aria-label',MSG.corpsesLeft(S.left));$('#corpses').setAttribute('role','img');
+  const liveNow=S.phase==='aim'&&S.live;$('#alive').hidden=!liveNow;$('#alive').classList.toggle('pulse',liveNow);
+  $('#board').innerHTML=S.players.map((p,i)=>`<div class="row${i===S.turn?' on':''}"><span>${esc(p.name)}</span><span>${p.score}${S.tb&&S.tb.players.includes(i)?` <em>+${S.tb.pts[i]||0}</em>`:''}</span></div>`).join('')
+    +`<div class="to">${S.tb?MSG.tbBoard:MSG.round(S.round+1)}</div>`;
+}
+
+/* ---------- input ---------- */
+/* Pull down to load (SPEC §7–8): press anywhere on the field and pull down; how far sets the power and pulls the
+   catapult's arm down. Pull sideways to aim the same way. The launch uses where the finger was a moment before it
+   lifted, so lifting off doesn't change it. Pulling back to the start cancels. */
+const PULL={full:.33,fullMin:160,fullMax:320,aimWidth:500,aimGain:.7,lookback:80};
+let drag=null,lastCreak=0;
+function setArmFromAim(){catapult.rotation.y=aim.yaw;if(arm.state==='rest')setArm(CAT.loaded-CAT.pullDown*aim.power)}
+canvas.addEventListener('pointerdown',e=>{
+  if(S.phase!=='aim'||S.paused||e.button!==0||drag)return;
+  audio();drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw0:aim.yaw,hist:[]};aim.active=true;aim.power=0;
+  const r=$('#pull');r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';r.hidden=false;
+});
+addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,full=Math.max(PULL.fullMin,Math.min(innerHeight*PULL.full,PULL.fullMax));
+  const p=Math.max(0,Math.min(1,dy/full));if(Math.abs(p-aim.power)>.08&&performance.now()-lastCreak>160){lastCreak=performance.now();sfx.creak()}
+  aim.power=p;aim.yaw=Math.max(-LAUNCH.aimMax,Math.min(LAUNCH.aimMax,drag.yaw0-dx/Math.min(innerWidth,PULL.aimWidth)*PULL.aimGain));
+  drag.hist.push({t:e.timeStamp,power:aim.power,yaw:aim.yaw});
+  while(drag.hist.length>2&&drag.hist[1].t<e.timeStamp-300)drag.hist.shift();
+  setArmFromAim();showGuide(aim.power>.02);
+});
+function endPull(){drag=null;$('#pull').hidden=true}
+addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;endPull();
+  const before=d.hist.filter(h=>h.t<=e.timeStamp-PULL.lookback).pop()||d.hist[0];
+  if(before){aim.power=before.power;aim.yaw=before.yaw}
+  setArmFromAim();launch();
+});
+addEventListener('pointercancel',e=>{if(!drag||e.pointerId!==drag.id)return;endPull();aim.active=false;aim.power=0;setArmFromAim();showGuide(false)});
+addEventListener('keydown',e=>{
+  if(S.phase!=='aim'||S.paused||e.target.tagName==='INPUT')return;
+  const k=e.key;
+  if(k==='ArrowLeft'||k==='ArrowRight'){aim.yaw=Math.max(-LAUNCH.aimMax,Math.min(LAUNCH.aimMax,aim.yaw+(k==='ArrowLeft'?.01:-.01)));aim.active=true}
+  else if(k==='ArrowUp'||k==='ArrowDown'){aim.power=Math.max(0,Math.min(1,aim.power+(k==='ArrowUp'?.02:-.02)));aim.active=true}
+  else if(k===' '||k==='Enter'){if(e.target.closest&&e.target.closest('button'))return;e.preventDefault();launch();return}else return;
+  e.preventDefault();setArmFromAim();showGuide(true);
+});
+
+/* ---------- loop ---------- */
+const clock=new THREE.Clock();
+function setEyes(v,live,scream){v.deadEyes.visible=!live;v.liveEyes.visible=live;v.mouth.scale.set(.04,live&&scream?.05:.012,.02)}
+// the arm: pulled by the player, then fired up to the stop bar, then wound back down for the next corpse
+function armTick(dt){
+  if(arm.state==='swing'){const a=Math.min(CAT.stop,arm.angle+CAT.swing*dt);if(S.phase==='swing'&&a>=CAT.release)release();setArm(a);if(a>=CAT.stop)arm.state='reload'}
+  else if(arm.state==='reload'&&S.phase!=='swing'&&S.phase!=='flying'){const a=Math.max(CAT.loaded,arm.angle-CAT.reload*dt);setArm(a);if(a<=CAT.loaded)arm.state='rest'}
+}
+function heldTick(dt,t){
+  if(!held)return;
+  const {P,Q}=bucketPose();
+  if(S.live){ // twitches and groans (SPEC §5)
+    held.twitch-=dt;if(held.twitch<=0){held.twitch=rand(.25,.9);held.tw=[rand(-1,1),rand(-1,1),rand(-1,1)]}
+    held.groan-=dt;if(held.groan<=0){held.groan=rand(2,3.5);if(!S.paused)sfx.groan()}
+  }
+  drawPose(held,P,Q);
+  if(S.live&&held.tw){const k=Math.max(0,held.twitch-.1)*.9;LIMBS.forEach((i,n)=>{held.parts[i].rotateX(Math.sin(t*23+n)*.12*k*held.tw[n%3]);held.parts[i].rotateZ(Math.cos(t*19+n)*.1*k)});held.parts[0].rotateY(Math.sin(t*17)*.15*k)}
+  setEyes(held,S.live,S.live&&held.groan>1.8);
+}
+function frame(){
+  const raw=clock.getDelta(),dt=Math.min(raw,.05),t=clock.elapsedTime;watchSpeed(raw);
+  if(!S.paused){
+    world.step(1/240,dt,14);doTears();
+    for(const c of corpses){c.age+=dt;c.sndCD-=dt;c.screamT-=dt;drawBodies(c);if(c.live)setEyes(c.v,true,c.screamT>0)}
+    armTick(dt);heldTick(dt,t);bloodTick(dt);
+    TOWERS.forEach((T,i)=>{const p=T.flag.geometry.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k);p.setZ(k,Math.sin(t*4+x*3+i)*.08*(x+.65))}p.needsUpdate=true});
+    if(['aim','swing','flying','between','settling'].includes(S.phase))watchField(dt);
+    if(S.pending){S.pending.t-=dt;if(S.pending.t<=0)resolvePending()}
+    // the turn's last corpse: wait until it and everything it set moving stops (SPEC §6)
+    if(S.phase==='settling'){S.wait-=dt;if(!S.pending&&(S.wait<=0||corpses.every(c=>!inPlay(c)||c.still>STOPPED)))endTurn()}
+    else if(S.wait>0){S.wait-=dt;if(S.wait<=0){if(S.phase==='banner'){$('#banner').hidden=true;readyLaunch()}else if(S.phase==='between')afterLaunch();else if(S.phase==='done')gameOver()}}
+  }
+  renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.8?64:40;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+/* ---------- graphics quality ----------
+   A device that can't keep up gets less detail by itself (as Baby Toss, SPEC §3): a lower resolution and softer
+   shadows. It never steps back up, so the picture doesn't keep changing. */
+const QUALITY=[{ratio:2,shadow:2048},{ratio:1.5,shadow:1024},{ratio:1,shadow:1024}];
+const SLOW=1/40;let quality=0;const perf={t:0,n:0,skip:3,back:false};
+addEventListener('visibilitychange',()=>{if(!document.hidden)perf.back=true});
+function setQuality(i){quality=i;const q=QUALITY[i];renderer.setPixelRatio(Math.min(devicePixelRatio,q.ratio));resize();if(sun.shadow.mapSize.x!==q.shadow){sun.shadow.mapSize.set(q.shadow,q.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}
+function watchSpeed(raw){
+  if(perf.back){perf.back=false;return}
+  if(document.hidden||S.paused)return;
+  if(perf.skip>0){perf.skip-=raw;return}
+  perf.t+=raw;perf.n++;
+  if(perf.t>=2){const avg=perf.t/perf.n;perf.t=perf.n=0;if(avg>SLOW&&quality<QUALITY.length-1)setQuality(quality+1)}
+}
+
+/* ---------- menu & settings UI ---------- */
+function openDlg(s){const d=$(s);if(!d.open)d.showModal()}
+function closeDlg(s){const d=$(s);if(d.open)d.close()}
+function renderPlayers(){
+  $('#players').innerHTML=setup.players.map((p,i)=>`<div class="prow"><input id="pname${i}" aria-label="${MSG.playerName(i+1)}" maxlength="20" value="${esc(p.name)}"><button type="button" class="x" data-del="${i}" aria-label="${esc(MSG.remove(p.name||'player'))}" ${setup.players.length<2?'disabled':''}>×</button></div>`).join('');
+}
+$('#players').addEventListener('input',e=>{const i=+e.target.id.replace('pname','');if(setup.players[i])setup.players[i].name=e.target.value});
+$('#players').addEventListener('click',e=>{const b=e.target.closest('button[data-del]');if(b){setup.players.splice(+b.dataset.del,1);renderPlayers()}});
+$('#addP').addEventListener('click',()=>{if(setup.players.length>=12)return;const n=setup.players.length;setup.players.push({name:'Player '+(n+1)});renderPlayers();$('#pname'+n).select()});
+function syncDiff(){document.querySelectorAll('[name=diff]').forEach(r=>r.checked=r.value===setup.diff);$('#diffNote').textContent=MSG.diff[setup.diff]}
+document.querySelectorAll('[name=diff]').forEach(r=>r.addEventListener('change',()=>{setup.diff=r.value;syncDiff()}));
+function syncToggles(){['sound','sound2'].forEach(id=>$('#'+id).checked=settings.sound)}
+['sound','sound2'].forEach(id=>$('#'+id).addEventListener('change',e=>{settings.sound=e.target.checked;if(settings.sound)audio();store.set('settings',settings);syncToggles()}));
+$('#setup').addEventListener('submit',e=>{
+  e.preventDefault();audio();
+  const err=$('#setupErr');err.textContent='';
+  if(!setup.players.length){err.textContent=MSG.noPlayers;return}
+  store.set('setup',setup);startGame();
+});
+function pause(){if(S.phase==='menu'||S.phase==='over')return;S.paused=true;endPull();openDlg('#settings')}
+function resume(){S.paused=false;closeDlg('#settings');clock.getDelta()}
+$('#gear').addEventListener('click',pause);
+$('#resume').addEventListener('click',resume);
+$('#settings').addEventListener('close',()=>{if(S.paused)resume()}); // Esc closes the pause window
+$('#over').addEventListener('cancel',e=>e.preventDefault()); // the game is over: pick Play again or Change players
+function toMenu(){S.paused=false;closeDlg('#settings');closeDlg('#over');S.phase='menu';S.pending=null;S.flying=null;S.players=[];clearCorpses();clearBlood();if(held){disposeVisual(held);held=null}showGuide(false);['#hud','#hint','#banner','#pop','#pull'].forEach(s=>$(s).hidden=true);$('#menu').hidden=false;renderPlayers();posed()}
+$('#quit').addEventListener('click',toMenu);$('#change').addEventListener('click',toMenu);
+$('#again').addEventListener('click',()=>{closeDlg('#over');startGame()});
+
+// a posed moment of play behind the menu
+function posed(){
+  clearCorpses();clearBlood();aim.yaw=0;aim.power=0;catapult.rotation.y=0;arm.state='rest';setArm(CAT.loaded);
+  const E=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));
+  spawnCorpse(new THREE.Vector3(-3,.2,-12),E(-1.55,.7,0),null,null,newLook(),false);
+  spawnCorpse(new THREE.Vector3(2.5,.2,-9),E(-1.5,-1.9,.3),null,null,newLook(),false);
+  spawnCorpse(new THREE.Vector3(.4,floorY+.25,-20.3),E(-1.3,.4,.2),null,null,newLook(),false);
+  spawnCorpse(new THREE.Vector3(-1,8,-6),E(-.9,.3,.5),new THREE.Vector3(.3,7,-9),new THREE.Vector3(-3,1,.5),newLook(),false);
+  [[-2.6,-11],[2.2,-8.5]].forEach(([x,z])=>{for(let k=0;k<6;k++)splat({x:x+rand(-.8,.8),z:z+rand(-.8,.8)},0)});
+}
+syncDiff();syncToggles();renderPlayers();posed();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

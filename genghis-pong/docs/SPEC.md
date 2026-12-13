@@ -8,7 +8,7 @@ Each rule says who decided it: **(user)** for the user's choices, **(Claude's ca
 building that the user hasn't confirmed yet. Claude's calls are open to change; the ones that matter most are
 also listed in §13 Open questions.
 
-**Status: agreed with the user 2026-12-12; the basic game is being built.**
+**Status: agreed with the user 2026-12-12; the basic game is built (`genghis-pong/index.html`).**
 
 ## 1. Overview
 
@@ -60,8 +60,10 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   **same size** and each is worth **1 point**. (user) Round, grey stone, crenellated at the top, open so a corpse
   can drop in. (user, from the photos)
 - **No limit** on how many corpses a tower holds. (user, 2026-12-12)
-- Sizes and distances (Claude's call, for the user to tune): the wall about 25 m from the catapult and 6 m high;
-  towers 6 to 12 m behind the wall, 3 m across inside, tall enough that their tops show over the wall.
+- Sizes and distances (Claude's call, for the user to tune): the wall 16 m from the catapult and 4.5 m high, with
+  merlons and spikes on top; the near tower 21 m away, the back towers 27 m away and 4.5 m to each side; towers
+  7 m tall, 4.8 m across, with a pit 3.8 m across and 1.2 m deep at the top. The view is from behind and above
+  the catapult, high enough to see the towers' tops over the wall.
 
 ## 5. The corpses
 - Ragdolls with a head, body, arms and legs, like Baby Toss's babies but grown men. Cartoon look, full gore.
@@ -73,7 +75,11 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   - How hard a hit has to be, and how much spin a spike gives: Claude's call, for the user to tune.
 - Blood sprays when a corpse lands hard or loses a limb, and splats on stone and ground for the rest of the turn;
   corpses look wounded and bloodied. (Claude's call)
-- A different corpse every launch: clothing, skin, hair and wounds vary. (Claude's call)
+- A different corpse every launch (Claude's call): pale or greenish skin, a ragged tunic in one of a few colours
+  (never the same twice in a row), trousers and boots, hair or a pointed helmet or bald, red wounds, sometimes a
+  gash on the head and up to two arrows stuck in the chest. A dead corpse has crosses for eyes; a live one has wide
+  open eyes and opens its mouth when it groans or screams.
+- In the catapult the corpse lies across the bucket, face up. (Claude's call)
 - Corpses stay where they land for the rest of the turn; the field is cleared between turns. (Claude's call, as
   in Baby Toss)
 
@@ -125,18 +131,25 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - The catapult turns on its base to aim. (Claude's call)
 
 ## 8. Controls (Claude's call)
-- **Touch or mouse:** press anywhere on the field and drag down to pull the arm down; how far sets the power. Drag
-  sideways to aim. Let go to launch. The same feel as Baby Toss's pull-back (its §8): a ring where the pull started
+- **Touch or mouse:** press anywhere on the field and drag down to pull the arm down; how far sets the power (full
+  power at a third of the screen height, 160 to 320 px). Drag left to aim left and right to aim right, up to about
+  18° each way; the catapult turns to show it. Let go to launch. Power sets the square of the speed, so the near
+  tower is at about 40% power and the back towers about 65%. The same feel as Baby Toss's pull-back (its §8): a ring where the pull started
   (dragging back to it cancels), a power bar, and a short aim line on the ground.
 - **Keyboard:** Left and Right aim, Up and Down set power, Space or Enter launches.
-- A hint explains dragging before the first launch of a game.
+- A hint near the top explains dragging before the first launch of a game.
+- A live corpse shows an **ALIVE** badge under the player's name while it's in the catapult, and screen readers
+  are told. (Claude's call)
 
 ## 9. Screens
-- **Setup:** the logo, players, difficulty, Sound, and a start button.
+- **Setup:** the logo in the logo's lettering, the rules in the user's words, players, difficulty (Easy, Normal,
+  Hard, with a line saying what each means), Sound, and a Start button.
 - **Playing:** the current player, how many of their 3 corpses are left, the scoreboard (every player's score and
   the target), and a settings button.
 - **Paused:** Sound, Keep playing, Quit to setup.
-- **Game over:** the winner's name, the final scores, Play again (same players) and Change players.
+- **Game over:** "<name> wins", the final scores, Play again (same players) and Change players.
+- Pause and Game over are native modal windows: Escape closes Pause and keeps playing. (Claude's call)
+- The website's home page has a Genghis Pong card in the logo's colours with a Play button. (Claude's call)
 - (Claude's call: the layout, as in Baby Toss. Button and screen words are plain until the user gives theirs.)
 
 ## 10. Sound (Claude's call)

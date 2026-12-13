@@ -18,3 +18,7 @@ decisions at the end.
   when a limb hits a spike on the wall, which sends the body spinning. Live corpses scream as they're thrown. (user)
 - 2026-12-12: The round finishes after someone reaches 6. Late ins count. Target always 6. Near tower in the middle,
   two behind to the left and right. Spec agreed; build the basic game. (user)
+- 2026-12-12: Basic game built (Claude's calls, for the user to tune): the wall 16 m away and towers 21 and 27 m
+  away, closer than first planned so one view shows the catapult and the tower tops over the wall; drag left aims
+  left (Baby Toss's slingshot aims the other way, but a catapult turns towards the drag); the corpse lies across the
+  bucket so it's in view; crosses for dead eyes, open eyes for live corpses.
