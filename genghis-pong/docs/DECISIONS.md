@@ -16,3 +16,5 @@ decisions at the end.
 - 2026-12-12: First to 6, not exactly 6 (no bust). A full-size siege, not the tabletop model, with on-screen text
   in the logo's style. Towers all the same size. Limbs tear off when the body hits the wall or a tower hard, or
   when a limb hits a spike on the wall, which sends the body spinning. Live corpses scream as they're thrown. (user)
+- 2026-12-12: The round finishes after someone reaches 6. Late ins count. Target always 6. Near tower in the middle,
+  two behind to the left and right. Spec agreed; build the basic game. (user)

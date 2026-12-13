@@ -8,7 +8,7 @@ Each rule says who decided it: **(user)** for the user's choices, **(Claude's ca
 building that the user hasn't confirmed yet. Claude's calls are open to change; the ones that matter most are
 also listed in §13 Open questions.
 
-**Status: draft, waiting for the user's OK. Nothing is built yet.**
+**Status: agreed with the user 2026-12-12; the basic game is being built.**
 
 ## 1. Overview
 
@@ -55,7 +55,8 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   the real game. (user, from the photos) A corpse has to go over it.
 - **Spikes on the wall.** (user, 2026-12-12) A limb that hits one can be torn off (§5). Where they sit: iron spikes
   pointing up from the tops of the crenellations. (Claude's call)
-- **Three towers** behind the wall, in a triangle: **one near, two behind.** (user, 2026-12-12) All three are the
+- **Three towers** behind the wall, in a triangle: **one near, in the middle, and two behind it to the left and
+  right.** (user, 2026-12-12) All three are the
   **same size** and each is worth **1 point**. (user) Round, grey stone, crenellated at the top, open so a corpse
   can drop in. (user, from the photos)
 - **No limit** on how many corpses a tower holds. (user, 2026-12-12)
@@ -90,7 +91,7 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 ### Setup
 - Players type their names, 1 to 12 (one player is practice). (user, 2026-12-12)
 - **Difficulty:** Easy, Normal or Hard (§5). (user) Default Normal. (Claude's call)
-- **Target: 6 points.** (user, 2026-12-12) Whether it can be changed at setup: open question 3.
+- **Target: always 6 points**; it can't be changed. (user, 2026-12-12)
 
 ### Turns
 - Each player launches **3 corpses** a turn. (user)
@@ -104,11 +105,19 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - A corpse that doesn't end up in a tower scores **0**. (user, 2026-12-12)
 - A corpse counts if its **body is in** a tower: its body is inside the tower and below the top, even if its head,
   arms or legs stick out. (Claude's call, same as Baby Toss's "body in")
-- Whether a corpse that misses can still count if a later corpse knocks it in (a late in): open question 2.
+- **Late ins count:** a corpse that stopped outside a tower scores if its body ends up in one later in the same
+  turn, for example knocked in by a later corpse. (user, 2026-12-12) It scores once, and the bonuses count it.
+  A corpse that stops with its body in scores right away and keeps its point even if knocked out. (Claude's
+  call, as in Baby Toss)
+- The turn ends when its last corpse (and everything it set moving) stops; the wait is at most 6 s. (Claude's
+  call, as in Baby Toss)
 
 ### Winning
 - **First to 6** wins, **not 6 exactly**: going over is fine, there is no bust. (user, 2026-12-12)
-- Whether the game ends the moment someone reaches 6 or the round finishes first: open question 1.
+- **The round finishes** so everyone gets the same number of turns. (user, 2026-12-12)
+- At the end of a round, if anyone has 6 or more, the highest score wins. If several share the highest, they each
+  take a tiebreak turn of 3 corpses; the most points in that turn wins, repeated until one leads. (Claude's call,
+  as in Baby Toss)
 
 ## 7. The catapult
 - **Pull the catapult arm down to set power, aim side to side, release.** (user) The corpse is loaded in the
@@ -143,8 +152,6 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - Flavour: calls, taglines, winner lines, skulls on the wall's crenellations as in the photos. (user, 2026-12-12)
 
 ## 13. Open questions
-1. **End of the game** (§6): does the game end the moment someone reaches 6, or does the round finish so everyone
-   gets the same number of turns (most points wins, tiebreak turns for a tie)?
-2. **Late ins** (§6): can a corpse that missed still count if a later corpse knocks it into a tower?
-3. **Target** (§6): always 6, or can players change it at setup?
-4. **Tower layout** (§4): is the near tower in the middle, with the two behind it to the left and right?
+1. **Feel** (§4, §5, §8): distances, catapult power, live-corpse drift and how easily limbs come off need the user
+   to play and tune them.
+2. **Tiebreak** (§6): the highest score wins, with tiebreak turns for a tie. Confirm.
