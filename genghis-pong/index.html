@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Genghis Pong</title>
-<meta name="claude:search" content="A 3D party game: launch corpses from a wooden catapult over a spiked castle wall into three stone towers, like beer pong with towers for cups. Pull down to set power, aim side to side and release; first to 6 points wins. Cartoon gore, ragdoll physics, and now and then a live corpse that screams and drifts in flight.">
+<meta name="claude:search" content="A 3D party game: launch corpses from a wooden catapult over a spiked castle wall into three stone towers, like beer pong with towers for cups. Pull down to set power, aim side to side and release; first to 6 points wins. Cartoon gore, ragdoll physics, and now and then a live corpse that screams and drifts in flight. The camera follows each corpse, and a score brings sick nobles out of the tower to vomit.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Orbitron:wght@900&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -202,8 +202,8 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(50,1,.1,600);
-// wide screens sit low enough to see a strip of sky; tall (phone) screens sit higher so the towers show over the wall
-const VIEW={wide:{cam:new THREE.Vector3(0,14,25),look:new THREE.Vector3(0,3,-14),fov:40},tall:{cam:new THREE.Vector3(0,17,23),look:new THREE.Vector3(0,1,-12),fov:64}};
+// the overview, about 26 m up so the back towers' feet show over the wall (SPEC §4); the camera moves from here (camTick)
+const VIEW={wide:{cam:new THREE.Vector3(0,28,12),look:new THREE.Vector3(0,1,-10.7),fov:60},tall:{cam:new THREE.Vector3(0,28,12),look:new THREE.Vector3(0,1,-10),fov:70}};
 const UP=new THREE.Vector3(0,1,0);
 const V3=a=>new CANNON.Vec3(a[0],a[1],a[2]);
 const add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul3=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
@@ -300,6 +300,22 @@ function buildTower(T,i){
   // a red banner on each tower
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.2,6),std('#3b2a1a'));pole.position.set(-TOWER.rOut+.25,TOWER.h+1.6,-.3);g.add(pole);
   const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.8,6,1),std('#c41e24',{side:THREE.DoubleSide,roughness:.9}));flag.position.set(-TOWER.rOut+.25+.66,TOWER.h+2.75,-.3);g.add(flag);flag.wave=1;flags.push(flag);
+  // the nobles' door (SPEC §4): near tower, a stair turret on the back of the top opening sideways onto the
+  // battlements; back towers, a door at the foot facing out to the side. Neither touches the physics.
+  const put=(m,x,y,z)=>{m.position.set(x,y,z);return m}; // (at() is defined further down)
+  const doorMat=std('#4a2c18',{roughness:.9}),ironM=std('#2c2c30',{metalness:.6,roughness:.5});
+  if(i===0){
+    const z=-(TOWER.rIn+TOWER.rOut)/2,tu=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.2,.75),stoneMat(.5,.7));tu.position.set(0,TOWER.h+1.1,z);tu.castShadow=tu.receiveShadow=true;g.add(tu);
+    const roof=new THREE.Mesh(new THREE.ConeGeometry(.9,.9,4),std('#5a3a2a'));roof.rotation.y=Math.PI/4;roof.position.set(0,TOWER.h+2.65,z);roof.castShadow=true;g.add(roof);
+    const d=new THREE.Mesh(new THREE.BoxGeometry(.06,1.55,.5),doorMat);d.position.set(.56,TOWER.h+.78,z);g.add(d);
+    T.door={top:true,a:Math.PI-.3};
+  }else{
+    const a=Math.sign(T.x)*Math.PI*.4,r=TOWER.rOut*1.05,dg=new THREE.Group();dg.position.set(Math.sin(a)*r,0,Math.cos(a)*r);dg.rotation.y=a;g.add(dg);
+    dg.add(put(new THREE.Mesh(new THREE.BoxGeometry(.95,1.6,.12),doorMat),0,.8,0));
+    const arch=new THREE.Mesh(new THREE.CylinderGeometry(.475,.475,.12,16,1,false,-Math.PI/2,Math.PI),doorMat);arch.rotation.x=Math.PI/2;arch.position.y=1.6;dg.add(arch);
+    for(const y of [.45,1.2])dg.add(put(new THREE.Mesh(new THREE.BoxGeometry(.9,.06,.14),ironM),0,y,.01));
+    T.door={top:false,a};
+  }
 }
 TOWERS.forEach(buildTower);
 
@@ -459,6 +475,9 @@ const ROOT=i=>i>=7?i-4:i; // a forearm or shin belongs to the arm or leg that te
 const SKINS=['#b9c49a','#c9c2a0','#a9b68f','#c4b29a','#9fae8e'],TUNICS=['#7d2a22','#3e4f6b','#5b4a2c','#2f5a3f','#6b3a5e','#7a6a4a'],PANTS=['#3d342a','#2e2b2c','#4a3b2a','#33373f'],HAIRS=['#2a1f17','#5a3c22','#1a1a1a','#8a8478'];
 const gore={red:std('#a8100f',{roughness:.35}),dark:std('#5e0706',{roughness:.5}),bone:std('#efe7d2',{roughness:.6})};
 let lastTunic=null;
+// a noble (SPEC §5): a rich robe with a gold belt and chain, a velvet cap, pale hose, no wounds
+const ROBES=['#5a1a6e','#8f1424','#1f3d8a','#1e6a48','#9a6a10'],CAPS=['#3a0f4a','#6b0f1c','#14285e','#1a1a1a'],FAIR=['#f0c8a8','#e8b996','#f3d2b8','#d9a882'];
+const nobleLook=()=>({noble:true,skin:pick(FAIR),tunic:pick(ROBES),pants:pick(['#e8e0cc','#d8cfb8','#7a1f2a']),hair:pick(HAIRS),cap:pick(CAPS),helmet:false,arrows:0,gash:false});
 function newLook(){let tunic;do tunic=pick(TUNICS);while(tunic===lastTunic);lastTunic=tunic;return {skin:pick(SKINS),tunic,pants:pick(PANTS),hair:Math.random()<.75?pick(HAIRS):null,helmet:Math.random()<.35,arrows:Math.floor(rand(0,2.6)),gash:Math.random()<.5}}
 const geo={sph:new THREE.SphereGeometry(1,18,12),cyl:new THREE.CylinderGeometry(1,1,1,12),box:new THREE.BoxGeometry(1,1,1),cone:new THREE.ConeGeometry(1,1,12),cap:new THREE.CircleGeometry(1,14)};
 function mk(g,mat,sx,sy,sz){const m=new THREE.Mesh(g,mat);m.scale.set(sx,sy??sx,sz??sx);m.castShadow=true;return m}
@@ -469,6 +488,7 @@ function buildHead(H,look,skin,hairM,v){
   H.add(mk(geo.sph,skin,.14,.15,.14));
   if(look.helmet){H.add(at(mk(geo.sph,std('#6f6f74',{metalness:.6,roughness:.4}),.15,.1,.15),0,.03,0));H.add(at(mk(geo.cone,std('#6f6f74',{metalness:.6,roughness:.4}),.05,.14,.05),0,.17,0))}
   else if(hairM)H.add(at(mk(geo.sph,hairM,.145,.09,.145),0,.05,-.01));
+  if(look.cap){const cm=std(look.cap,{roughness:.95});H.add(at(mk(geo.cyl,cm,.155,.08,.155),0,.11,-.01));H.add(at(mk(geo.sph,cm,.15,.07,.15),0,.16,-.02))}
   const eyeW=std('#f4f1e8',{roughness:.4}),pup=std('#111');
   v.deadEyes=new THREE.Group();v.liveEyes=new THREE.Group();H.add(v.deadEyes,v.liveEyes);
   for(const s of [-1,1]){
@@ -480,16 +500,20 @@ function buildHead(H,look,skin,hairM,v){
   if(look.gash){const g2=mk(geo.box,gore.red,.09,.02,.02);g2.position.set(.06,.09,.11);g2.rotation.z=.5;H.add(g2)}
 }
 // a corpse's drawing: one group per part, placed from its physics body (or posed in the bucket)
+const skirtGeo=new THREE.CylinderGeometry(.2,.27,.34,14,1,true);
 function corpseVisual(look){
   const skin=std(look.skin,{roughness:.7}),tunic=std(look.tunic),pants=std(look.pants),boot=std('#2a2018'),hairM=look.hair?std(look.hair):null;
   const v={g:new THREE.Group(),parts:[],mats:[skin,tunic,pants,boot,hairM].filter(Boolean),stumps:[]};scene.add(v.g);
   const parts=PART_DEF.map(()=>{const p=new THREE.Group();v.g.add(p);return p});v.parts=parts;
   buildHead(parts[0],look,skin,hairM,v);
   // chest and hips
-  const C=parts[1];C.add(at(mk(geo.sph,tunic,.23,.27,.16),0,0,0));C.add(at(mk(geo.cyl,std('#3a2a1a'),.2,.05,.15),0,-.22,0));
-  for(let i=0;i<2;i++){const w=mk(geo.sph,gore.red,.05,.06,.02);w.position.set(rand(-.12,.12),rand(-.12,.12),.15);C.add(w)}
+  const gold=look.noble?std('#d8a821',{metalness:.8,roughness:.35}):null;if(gold)v.mats.push(gold);
+  const C=parts[1];C.add(at(mk(geo.sph,tunic,.23,.27,.16),0,0,0));C.add(at(mk(geo.cyl,gold||std('#3a2a1a'),.2,.05,.15),0,-.22,0));
+  if(look.noble){const ch=new THREE.Mesh(new THREE.TorusGeometry(.13,.012,6,20),gold);ch.position.set(0,.13,.09);ch.rotation.x=-1.2;ch.castShadow=true;C.add(ch);C.add(at(mk(geo.sph,gold,.035),0,.03,.16))}
+  else for(let i=0;i<2;i++){const w=mk(geo.sph,gore.red,.05,.06,.02);w.position.set(rand(-.12,.12),rand(-.12,.12),.15);C.add(w)}
   for(let i=0;i<look.arrows;i++){const a=new THREE.Group(),sh=mk(geo.cyl,std('#6a4a2a'),.012,.55,.012);sh.position.y=.27;a.add(sh);a.add(at(mk(geo.cone,std('#d9d4c8'),.04,.12,.012),0,.55,0));a.position.set(rand(-.1,.1),rand(-.08,.12),.12);a.rotation.set(rand(.9,1.4),rand(-.4,.4),rand(-.3,.3));C.add(a);C.add(at(mk(geo.sph,gore.dark,.03,.03,.01),a.position.x,a.position.y,.155))}
-  const P=parts[2];P.add(mk(geo.sph,pants,.2,.15,.15));
+  const P=parts[2];P.add(mk(geo.sph,look.noble?tunic:pants,.2,.15,.15));
+  if(look.noble)P.add(at(mk(skirtGeo,tunic),0,-.17,0)); // the robe's skirt
   // arms and legs, each in two parts drawn along their own direction, with a hidden bloody stump at the top of
   // the upper part for when the limb comes off
   const len=d=>Math.hypot(...d);
@@ -518,7 +542,7 @@ function spawnCorpse(P,Q,vel,omega,look,live){
   const v=corpseVisual(look),com=new THREE.Vector3(...COM).applyQuaternion(Q).add(P);
   const c={v,look,live,age:0,still:0,landed:!vel,state:'pose',phase:Math.random()*9,torn:[],sndCD:0,screamT:0,side:0};
   c.bodies=PART_DEF.map((def,i)=>{
-    const b=new CANNON.Body({mass:def.mass,material:M.flesh,linearDamping:.01,angularDamping:.3});
+    const b=new CANNON.Body({mass:def.mass,material:M.flesh,linearDamping:.01,angularDamping:.3});b.corpse=c;
     def.shapes.forEach(([o,r])=>b.addShape(new CANNON.Sphere(r),V3(o)));
     const wp=new THREE.Vector3(...def.pos).applyQuaternion(Q).add(P);b.position.set(wp.x,wp.y,wp.z);b.quaternion.set(Q.x,Q.y,Q.z,Q.w);
     if(vel){const w=omega.clone().cross(wp.clone().sub(com)).add(vel);b.velocity.set(w.x,w.y,w.z);b.angularVelocity.set(omega.x,omega.y,omega.z)}
@@ -529,7 +553,7 @@ function spawnCorpse(P,Q,vel,omega,look,live){
   c.springs=JOINTS.map(j=>({A:c.bodies[j.a],B:c.bodies[j.b],la:V3(j.far),lb:V3(sub3(add3(PART_DEF[j.a].pos,j.far),PART_DEF[j.b].pos)),k:j.k,c:j.c,on:true}));
   drawBodies(c);corpses.push(c);return c;
 }
-function clearCorpses(){corpses.splice(0).forEach(c=>{c.cons.forEach(k=>world.removeConstraint(k));c.bodies.forEach(b=>world.remove(b));disposeVisual(c.v)});tears.length=0}
+function clearCorpses(){clearNobles();corpses.splice(0).forEach(c=>{c.cons.forEach(k=>world.removeConstraint(k));c.bodies.forEach(b=>world.remove(b));disposeVisual(c.v)});tears.length=0}
 const _a=new CANNON.Vec3(),_b=new CANNON.Vec3();
 function applySpring(s){
   if(!s.on)return;
@@ -564,27 +588,37 @@ function doTears(){
   }
 }
 
-/* ---------- blood (SPEC §5) ----------
-   Drops fly, then leave a splat where they land (ground, wall top or a tower's pit) for the rest of the turn. */
-const BLOOD={max:900,splats:220,size:.12};
-const bGeo=new THREE.BufferGeometry(),bPos=new Float32Array(BLOOD.max*3);bGeo.setAttribute('position',new THREE.BufferAttribute(bPos,3));bGeo.setDrawRange(0,0);
-const bPoints=new THREE.Points(bGeo,new THREE.PointsMaterial({color:lin('#9a0b0a'),size:BLOOD.size,sizeAttenuation:true}));bPoints.frustumCulled=false;scene.add(bPoints);
-const drops=[];
-const splatMat=new THREE.MeshStandardMaterial({color:lin('#7d0a09'),roughness:.3,transparent:true,opacity:.92,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
-const splats=new THREE.InstancedMesh(geo.cap,splatMat,BLOOD.splats);splats.count=0;splats.receiveShadow=true;scene.add(splats);
+/* ---------- blood and vomit (SPEC §5) ----------
+   Drops fly, then leave a splat where they land (ground, wall top, a tower's top or pit) for the rest of the turn. */
 const _m=new THREE.Matrix4(),_s=new THREE.Vector3(),_rq=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2);
-function bleed(p,n,v){for(let k=0;k<n&&drops.length<BLOOD.max;k++)drops.push({p:new THREE.Vector3(p.x,p.y,p.z),v:new THREE.Vector3(v.x*.2+rand(-3,3),v.y*.1+rand(1,5),v.z*.2+rand(-3,3))})}
+function spray(o){
+  const g=new THREE.BufferGeometry(),pos=new Float32Array(o.max*3);g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setDrawRange(0,0);
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({color:lin(o.col),size:o.size,sizeAttenuation:true}));pts.frustumCulled=false;scene.add(pts);
+  const mat=new THREE.MeshStandardMaterial({color:lin(o.splat),roughness:.3,transparent:true,opacity:.92,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+  const sp=new THREE.InstancedMesh(geo.cap,mat,o.splats);sp.count=0;sp.receiveShadow=true;scene.add(sp);
+  const drops=[];
+  const S={
+    full:()=>drops.length>=o.max,
+    drop(p,v){if(drops.length<o.max)drops.push({p:new THREE.Vector3(p.x,p.y,p.z),v})},
+    splat(p,y){if(sp.count>=o.splats)return;_s.setScalar(rand(.06,.28)*o.big);_m.compose(new THREE.Vector3(p.x,y+.015,p.z),_rq,_s);sp.setMatrixAt(sp.count++,_m);sp.instanceMatrix.needsUpdate=true},
+    tick(dt){
+      for(let k=drops.length-1;k>=0;k--){const d=drops[k];d.v.y-=9.82*dt;d.p.addScaledVector(d.v,dt);const y=surfaceAt(d.p);if(d.p.y<=y){if(Math.random()<o.stick)S.splat(d.p,y);drops.splice(k,1)}}
+      drops.forEach((d,k)=>{pos[k*3]=d.p.x;pos[k*3+1]=d.p.y;pos[k*3+2]=d.p.z});g.setDrawRange(0,drops.length);g.attributes.position.needsUpdate=true},
+    clear(){drops.length=0;sp.count=0;g.setDrawRange(0,0)}
+  };
+  return S;
+}
+const blood=spray({max:900,splats:220,size:.12,col:'#9a0b0a',splat:'#7d0a09',stick:.35,big:1});
+const sick=spray({max:600,splats:160,size:.17,col:'#a9ae3c',splat:'#8e922e',stick:.3,big:1.3}); // the nobles' vomit
+function bleed(p,n,v){for(let k=0;k<n&&!blood.full();k++)blood.drop(p,new THREE.Vector3(v.x*.2+rand(-3,3),v.y*.1+rand(1,5),v.z*.2+rand(-3,3)))}
 function surfaceAt(p){
   for(const T of TOWERS){const dx=p.x-T.x,dz=p.z-T.z,r=Math.hypot(dx,dz);if(r<TOWER.rIn)return floorY;if(r<TOWER.rOut)return TOWER.h}
   if(Math.abs(p.z-WALL.z)<WALL.thick/2&&Math.abs(p.x)<WALL.half)return WALL.h;
   return 0;
 }
-function splat(p,y){if(splats.count>=BLOOD.splats)return;_s.setScalar(rand(.06,.28));_m.compose(new THREE.Vector3(p.x,y+.015,p.z),_rq,_s);splats.setMatrixAt(splats.count++,_m);splats.instanceMatrix.needsUpdate=true}
-function bloodTick(dt){
-  for(let k=drops.length-1;k>=0;k--){const d=drops[k];d.v.y-=9.82*dt;d.p.addScaledVector(d.v,dt);const y=surfaceAt(d.p);if(d.p.y<=y){if(Math.random()<.35)splat(d.p,y);drops.splice(k,1)}}
-  drops.forEach((d,k)=>{bPos[k*3]=d.p.x;bPos[k*3+1]=d.p.y;bPos[k*3+2]=d.p.z});bGeo.setDrawRange(0,drops.length);bGeo.attributes.position.needsUpdate=true;
-}
-function clearBlood(){drops.length=0;splats.count=0;bGeo.setDrawRange(0,0)}
+const splat=(p,y)=>blood.splat(p,y);
+function bloodTick(dt){blood.tick(dt);sick.tick(dt)}
+function clearBlood(){blood.clear();sick.clear()}
 
 /* ---------- head spikes (SPEC §4) ----------
    One sharpened stake per player in a row in front of the camp, either side of the catapult, in player order from
@@ -692,6 +726,129 @@ const aimLine=new THREE.Mesh(new THREE.PlaneGeometry(.12,16),new THREE.MeshBasic
 aimLine.geometry.rotateX(-Math.PI/2);aimLine.geometry.translate(0,0,-11);const aimG=new THREE.Group();aimG.add(aimLine);aimG.position.y=.03;aimG.visible=false;scene.add(aimG);
 function showGuide(on){aimG.visible=on;$('#meter').hidden=!on;if(!on)return;aimG.rotation.y=aim.yaw;$('#meter i').style.height=(aim.power*100).toFixed(0)+'%'}
 
+/* ---------- sick nobles (SPEC §5) ----------
+   When a corpse scores, 1 to 3 nobles come out of that tower's door one after another, stagger a few steps, lean
+   over and vomit, then go limp as ragdolls. While standing they are drawn by hand (poseFigure) and carry a
+   kinematic body; a corpse that touches one knocks them down at once. Numbers are Claude's
+   calls, for the user to tune. */
+const NOBLE={gap:.5,speed:1.3,dist:[1.2,1.1],vomit:[1.5,2.1],rate:170,ring:(TOWER.rIn+TOWER.rOut)/2};
+const nobles=[];
+const HIPC=[0,.9,0],NECK=[0,1.52,0],_one=new THREE.Vector3(1,1,1),_e=new THREE.Euler();
+// a rotation by (x, y, z) about point p, as a matrix
+function about(p,x,y,z){_e.set(x,y,z);return new THREE.Matrix4().makeTranslation(p[0],p[1],p[2]).multiply(new THREE.Matrix4().makeRotationFromEuler(_e)).multiply(new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2]))}
+// poses a figure standing at P facing Q: torso lean and sway about the hips, head nod, arms and legs swung at the
+// shoulders and hips, bent at the elbows and knees (negative swings forward)
+function poseFigure(v,P,Q,a){
+  const W=new THREE.Matrix4().compose(P,Q,_one),torso=about(HIPC,a.lean,0,a.sway),M=[torso.clone().multiply(about(NECK,a.nod,0,0)),torso,torso];
+  for(const s of [0,1]){const ua=torso.clone().multiply(about(SH[s],a.arm[s],0,a.out*(s?1:-1)));M[3+s]=ua;M[7+s]=ua.clone().multiply(about(ELB[s],a.elbow,0,0));
+    const th=about(HIP[s],a.leg[s],0,0);M[5+s]=th;M[9+s]=th.clone().multiply(about(KNEE[s],a.knee[s],0,0))}
+  v.parts.forEach((p,i)=>{const m=W.clone().multiply(M[i]).multiply(new THREE.Matrix4().makeTranslation(...PART_DEF[i].pos));m.decompose(p.position,p.quaternion,_sc)});
+}
+const _sc=new THREE.Vector3(),_yq=new THREE.Quaternion();
+// near tower: feet step up over each merlon on the battlements
+function merlonAt(a){const step=Math.PI*2/TOWER.segs,k=Math.round(a/step/2)*2,d=Math.abs(a-k*step);return TOWER.merlon*Math.max(0,Math.min(1,(.27-d)/.1))}
+// where a noble is after walking s metres from the door: feet, walking direction and the way to vomit (out)
+function nobleAt(N,s){
+  const T=N.T,D=T.door;
+  if(D.top){const a=D.a-s/NOBLE.ring;return {p:new THREE.Vector3(T.x+Math.sin(a)*NOBLE.ring,TOWER.h+merlonAt(a),T.z+Math.cos(a)*NOBLE.ring),dir:Math.atan2(-Math.cos(a),Math.sin(a)),out:a}}
+  const a=D.a+N.spread;return {p:new THREE.Vector3(T.x+Math.sin(D.a)*TOWER.rOut*1.05+Math.sin(a)*s,0,T.z+Math.cos(D.a)*TOWER.rOut*1.05+Math.cos(a)*s),dir:a,out:a};
+}
+function nobleCome(T){
+  const n=1+Math.floor(Math.random()*3),here=nobles.filter(N=>N.T===T),busy=here.filter(N=>N.state!=='down').length;
+  for(let k=0;k<n;k++){
+    const look=nobleLook(),v=corpseVisual(look);v.g.visible=false;setEyes(v,true,false);
+    const kb=new CANNON.Body({mass:0,type:CANNON.Body.KINEMATIC,material:M.flesh});
+    [.35,.9,1.4].forEach(y=>kb.addShape(new CANNON.Sphere(.2),new CANNON.Vec3(0,y,0)));
+    // the first out walks farthest, and later ones go past those already out, so they don't end up on each other
+    const N={T,v,kb,look,state:'wait',t:-(k+busy)*NOBLE.gap,s:-.6,ph:rand(0,6),spread:(k-(n-1)/2)*.55+rand(-.15,.15),
+      dist:NOBLE.dist[0]+((n-1-k+here.length)%4)*NOBLE.dist[1]+rand(0,.4)+(T.door.top?0:rand(0,.8)),vomit:rand(...NOBLE.vomit),lean:0,yaw:0,knock:null};
+    kb.addEventListener('collide',e=>{const c=e.body.corpse;if(c&&c.state!=='noble'&&!N.knock)N.knock=e.body.velocity.clone()});
+    nobles.push(N);
+  }
+}
+function clearNobles(){nobles.splice(0).forEach(N=>{if(N.state!=='down'){if(N.state!=='wait')world.remove(N.kb);disposeVisual(N.v)}})}
+const nobleDown=()=>nobles.every(N=>N.state==='down');
+// a noble goes limp: the drawn figure becomes a ragdoll where it stands
+function collapse(N,vel){
+  if(N.state!=='wait')world.remove(N.kb);disposeVisual(N.v);N.state='down';
+  const {p}=N.at,Q=new THREE.Quaternion().setFromEuler(new THREE.Euler(N.lean*.5,N.yaw,0,'YXZ'));
+  if(!vel){const o=new THREE.Vector3(Math.sin(N.at.out),0,Math.cos(N.at.out));vel=N.T.door.top?o.multiplyScalar(-1.1):o.multiplyScalar(rand(-.8,.8));vel.y=.3}
+  const c=spawnCorpse(p,Q,new THREE.Vector3(vel.x,vel.y,vel.z),new THREE.Vector3(rand(-1,1),rand(-1,1),rand(-1,1)),N.look,false);c.state='noble';setEyes(c.v,true,false);
+}
+const _mo=new THREE.Vector3(),_md=new THREE.Vector3();
+function nobleTick(dt,t){
+  for(const N of nobles){
+    if(N.state==='down')continue;
+    N.t+=dt;
+    if(N.state==='wait'){if(N.t<0)continue;N.state='walk';N.v.g.visible=true;world.addBody(N.kb)}
+    if(N.knock){collapse(N,N.knock.scale(.5));continue}
+    const st=Math.sin(N.ph+N.s*5.5);let a;
+    if(N.state==='walk'){
+      N.s+=NOBLE.speed*dt*(.55+.45*Math.abs(st));N.at=nobleAt(N,N.s);
+      N.yaw=N.at.dir+Math.sin(t*2.3+N.ph)*.35;N.lean=.2+.1*Math.sin(t*5+N.ph);
+      a={lean:N.lean,sway:Math.sin(t*2.7+N.ph)*.2,nod:.15,arm:[.4*st+Math.sin(t*7+N.ph)*.3,-.4*st],out:.35+.2*Math.sin(t*3),elbow:-.5,leg:[-.45*st,.45*st],knee:[.5*Math.max(0,Math.cos(N.ph+N.s*5.5)),.5*Math.max(0,-Math.cos(N.ph+N.s*5.5))]};
+      if(N.s>=N.dist){N.state='vomit';N.t=0}
+    }else{ // vomit: turn to face out, lean over, heave
+      let d=N.at.out-N.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));N.yaw+=d*Math.min(1,dt*5);
+      N.lean=Math.min(.85,N.lean+dt*1.6);const heave=.08*Math.sin(t*14);
+      a={lean:N.lean+heave,sway:0,nod:.35,arm:[-.5,-.5],out:.2,elbow:-.4,leg:[-.12,-.12],knee:[.3,.3]};
+      if(N.t>.25&&!N.retched){N.retched=true;sfx.retch()}
+      if(N.t>.35&&N.t<N.vomit-.2){
+        N.v.parts[0].updateMatrixWorld();N.v.parts[0].localToWorld(_mo.set(0,-.07,.16));_md.set(0,-.3,1).applyQuaternion(N.v.parts[0].quaternion);
+        for(let k=Math.round(NOBLE.rate*dt*rand(.5,1.5));k>0;k--)sick.drop(_mo,_md.clone().multiplyScalar(rand(1.4,2.4)).add(new THREE.Vector3(rand(-.3,.3),rand(-.2,.3),rand(-.3,.3))));
+      }
+      setEyes(N.v,true,N.t>.3&&N.t<N.vomit-.1);
+      if(N.t>=N.vomit){collapse(N,null);continue}
+    }
+    _yq.setFromAxisAngle(UP,N.yaw);poseFigure(N.v,N.at.p,_yq,a);
+    N.kb.position.set(N.at.p.x,N.at.p.y,N.at.p.z);
+  }
+}
+
+/* ---------- camera (SPEC §4) ----------
+   Aiming is always from the overview. On launch the camera swoops in behind and above the corpse and follows it;
+   once it lands it holds on the body until it stops; if it scored it moves to that tower while the nobles come
+   out, then glides back to the overview. With reduced motion it cuts between views instead. Numbers are Claude's
+   calls, for the user to tune. */
+const CAMF={back:6.5,up:3,ahead:3,follow:5,holdBack:4.5,holdUp:8.5,hold:2.2,rest:.3,tower:3,towerMore:3,glide:1.1,ease:2.5};
+const rig={mode:'over',pos:new THREE.Vector3(),look:new THREE.Vector3(),t:0,c:null,T:null,from:null};
+const calmQ=matchMedia('(prefers-reduced-motion: reduce)'),calm=()=>calmQ.matches;
+const overView=()=>innerWidth/innerHeight<.8?VIEW.tall:VIEW.wide;
+const camHome=()=>rig.mode==='over';
+function camFollow(c){rig.mode='follow';rig.c=c;rig.leave=false}
+function camBack(){if(calm())rig.mode='over';else{rig.from={p:rig.pos.clone(),l:rig.look.clone()};rig.t=0;rig.mode='back'}}
+// the flying corpse came to rest: to its tower if it scored, else back after a moment
+function camLanded(T){if(rig.mode!=='follow'&&rig.mode!=='hold')return;if(T){rig.mode='tower';rig.T=T;rig.t=CAMF.tower}else{rig.mode='hold';rig.leave=true;rig.t=CAMF.rest}}
+const _cp=new THREE.Vector3(),_cl=new THREE.Vector3();
+function camTick(dt){
+  const V=overView();let k=0;
+  if(rig.mode==='follow'||rig.mode==='hold'){
+    const c=rig.c,b=c.bodies[1].position,f=forward(c.yaw);
+    if(rig.mode==='follow'&&c.landed)rig.mode='hold';
+    const hold=rig.mode==='hold';
+    _cl.set(b.x,b.y,b.z);_cp.copy(_cl).addScaledVector(f,-(hold?CAMF.holdBack:CAMF.back));_cp.y+=hold?CAMF.holdUp:CAMF.up;
+    if(!hold)_cl.addScaledVector(f,CAMF.ahead);
+    if(_cp.z<WALL.z+3)_cp.y=Math.max(_cp.y,WALL.h+3); // never inside or under the wall
+    _cp.y=Math.max(_cp.y,1.5);k=hold?CAMF.hold:CAMF.follow;
+    if(rig.leave&&(rig.t-=dt)<=0)camBack();
+  }else if(rig.mode==='tower'){
+    const T=rig.T,D=T.door;
+    if(D.top){_cl.set(T.x+1.2,TOWER.h+.8,T.z);_cp.set(T.x+3.5,TOWER.h+6,T.z+10)}
+    else{const sx=Math.sign(T.x);_cl.set(T.x+sx*2.6,1,T.z+.6);_cp.set(T.x+sx*4.5,10,T.z+13.5)}
+    // until the first noble out has vomited and gone down, within limits
+    k=CAMF.ease;rig.t-=dt;if(rig.t<=0&&(rig.t<=-CAMF.towerMore||nobles.some(N=>N.T===T&&N.state==='down')))camBack();
+  }else if(rig.mode==='back'){
+    rig.t=Math.min(1,rig.t+dt/CAMF.glide);const e=rig.t*rig.t*(3-2*rig.t);
+    _cp.lerpVectors(rig.from.p,V.cam,e);_cl.lerpVectors(rig.from.l,V.look,e);
+    if(rig.t>=1){rig.mode='over';placeSpikeNames()}
+  }
+  if(rig.mode==='over'){_cp.copy(V.cam);_cl.copy(V.look)}
+  if(!k||calm()){rig.pos.copy(_cp);rig.look.copy(_cl)}
+  else{const s=1-Math.exp(-k*dt);rig.pos.lerp(_cp,s);rig.look.lerp(_cl,s)}
+  camera.position.copy(rig.pos);camera.lookAt(rig.look);camera.updateMatrixWorld();
+  $('#spikes').style.visibility=camHome()?'':'hidden'; // the names under the head spikes only fit the overview
+}
+
 /* ---------- sound (SPEC §10) ----------
    Made by the page, except the scream and the groan: short public-domain recordings built into the page as MP3
    (at its end; sources in DECISIONS.md). A gentle limiter on everything. */
@@ -731,6 +888,7 @@ const sfx={
   // both return how long the mouth stays open
   groan(){if(!on())return 1;const r=playRec('groan',rand(.88,1.06),.85);if(r){groanSrc=r.s;return r.d}const t=ac.currentTime,f=rand(85,110),d=rand(.9,1.4);voice(t,d,f,f*.8,.32,[[520,4,1],[900,5,.5]],[5,4]);return d},
   scream(k=1){if(!on())return 1.2*k;const r=playRec('scream',rand(.95,1.12),.95,k<1?1.3:0);if(r)return r.d;const t=ac.currentTime,f=rand(340,460),d=rand(1.1,1.6)*k;voice(t,d,f*1.25,f,.3,[[850,5,1],[1250,6,.7]],[6.5,28]);noise(t,'highpass',2500,.7,.03,1);return d},
+  retch(){if(!on())return;const t=ac.currentTime,f=rand(120,150);voice(t,.8,f,f*.6,.3,[[420,3,1],[760,4,.6]],[11,18]);noise(t+.12,'lowpass',520,1,.3,.7)},
   hush(){if(groanSrc){try{groanSrc.stop()}catch(e){}groanSrc=null}}
 };
 function scream(c,k){if(c.screamT>0)return;c.screamT=sfx.scream(k)}
@@ -787,7 +945,7 @@ function release(){
   const sp=launchSpeed()*(1+rand(-1,1)*sc),f=forward(yaw),v=f.clone().multiplyScalar(Math.cos(pitch)*sp);v.y=Math.sin(pitch)*sp;
   const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),omega=right.multiplyScalar(-rand(...LAUNCH.spin));
   if(S.live)omega.add(new THREE.Vector3(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(LIVE.spin));
-  const c=spawnCorpse(P,Q,v,omega,heldLook,S.live);c.state='flying';c.yaw=yaw;c.side=Math.random()<.5?-1:1;setEyes(c.v,S.live,false);S.flying=c;
+  const c=spawnCorpse(P,Q,v,omega,heldLook,S.live);c.state='flying';c.yaw=yaw;c.side=Math.random()<.5?-1:1;setEyes(c.v,S.live,false);S.flying=c;camFollow(c);
   sfx.hush();if(c.live)scream(c,1);
   disposeVisual(held);held=null;S.phase='flying';
 }
@@ -811,8 +969,8 @@ function watchField(dt){
 }
 function land(c,T,late){
   const P=S.pending||(S.pending={pts:0,t:SAME_MOMENT,late:false,allIn:false,each:false,n:0});
-  if(T){const r=scoreCorpse(T.i);P.pts+=r.pts;P.n++;P.allIn=P.allIn||r.allIn;P.each=P.each||r.each;if(late)P.late=true}
-  if(c===S.flying){S.flying=null;S.phase='between';S.wait=.6}
+  if(T){const r=scoreCorpse(T.i);P.pts+=r.pts;P.n++;P.allIn=P.allIn||r.allIn;P.each=P.each||r.each;if(late)P.late=true;nobleCome(T)}
+  if(c===S.flying){S.flying=null;S.phase='between';S.wait=.6;camLanded(T)}
 }
 function resolvePending(){
   const P=S.pending;S.pending=null;addPoints(P.pts);
@@ -904,17 +1062,18 @@ function frame(){
   if(!S.paused){
     world.step(1/240,dt,14);doTears();
     for(const c of corpses){c.age+=dt;c.sndCD-=dt;c.screamT-=dt;drawBodies(c);if(c.live)setEyes(c.v,true,c.screamT>0)}
-    armTick(dt);heldTick(dt,t);bloodTick(dt);spikeTick(dt);
+    armTick(dt);heldTick(dt,t);nobleTick(dt,t);bloodTick(dt);spikeTick(dt);camTick(dt);
     sceneryTick(dt,t);
     if(['aim','swing','flying','between','settling'].includes(S.phase))watchField(dt);
     if(S.pending){S.pending.t-=dt;if(S.pending.t<=0)resolvePending()}
     // the turn's last corpse: wait until it and everything it set moving stops (SPEC §6)
-    if(S.phase==='settling'){S.wait-=dt;if(!S.pending&&(S.wait<=0||corpses.every(c=>!inPlay(c)||c.still>STOPPED)))endTurn()}
-    else if(S.wait>0){S.wait-=dt;if(S.wait<=0){if(S.phase==='banner'){$('#banner').hidden=true;readyLaunch()}else if(S.phase==='between')afterLaunch();else if(S.phase==='done')gameOver()}}
+    // ...and for the camera to be back and the nobles down; aiming is always from the overview (SPEC §4)
+    if(S.phase==='settling'){S.wait-=dt;if(!S.pending&&camHome()&&nobleDown()&&(S.wait<=0||corpses.every(c=>!inPlay(c)||c.still>STOPPED)))endTurn()}
+    else if(S.wait>0||S.phase==='between'){S.wait-=dt;if(S.wait<=0){if(S.phase==='banner'){$('#banner').hidden=true;readyLaunch()}else if(S.phase==='between'){if(camHome())afterLaunch()}else if(S.phase==='done')gameOver()}}
   }
   renderer.render(scene,camera);requestAnimationFrame(frame);
 }
-function resize(){const w=innerWidth,h=innerHeight,V=w/h<.8?VIEW.tall:VIEW.wide;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=V.fov;camera.position.copy(V.cam);camera.lookAt(V.look);camera.updateProjectionMatrix();camera.updateMatrixWorld();placeSpikeNames()}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=overView().fov;camera.updateProjectionMatrix();camTick(0);if(camHome())placeSpikeNames()}
 addEventListener('resize',resize);resize();
 
 /* ---------- graphics quality ----------
@@ -957,7 +1116,7 @@ $('#gear').addEventListener('click',pause);
 $('#resume').addEventListener('click',resume);
 $('#settings').addEventListener('close',()=>{if(S.paused)resume()}); // Esc closes the pause window
 $('#over').addEventListener('cancel',e=>e.preventDefault()); // the game is over: pick Play again or Change players
-function toMenu(){S.paused=false;closeDlg('#settings');closeDlg('#over');S.phase='menu';S.pending=null;S.flying=null;S.players=[];clearCorpses();clearBlood();buildSpikes(0);if(held){disposeVisual(held);held=null}showGuide(false);['#hud','#hint','#banner','#spikes','#pull'].forEach(s=>$(s).hidden=true);$('#menu').hidden=false;renderPlayers();posed()}
+function toMenu(){rig.mode='over';S.paused=false;closeDlg('#settings');closeDlg('#over');S.phase='menu';S.pending=null;S.flying=null;S.players=[];clearCorpses();clearBlood();buildSpikes(0);if(held){disposeVisual(held);held=null}showGuide(false);['#hud','#hint','#banner','#spikes','#pull'].forEach(s=>$(s).hidden=true);$('#menu').hidden=false;renderPlayers();posed()}
 $('#quit').addEventListener('click',toMenu);$('#change').addEventListener('click',toMenu);
 $('#again').addEventListener('click',()=>{closeDlg('#over');startGame()});
 

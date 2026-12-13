@@ -52,8 +52,18 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - Nothing is sent anywhere. The device remembers only the settings (§11) and the last setup.
 
 ## 4. The field, the wall and the towers
-- **Fixed launch spot.** The catapult always sits in the same place and the view doesn't move. (Claude's call, as
-  in Baby Toss)
+- **Fixed launch spot.** The catapult always sits in the same place. (Claude's call, as in Baby Toss)
+- **The camera.** (user, 2026-12-12) Aiming is always from the overview, behind and above the catapult, **about
+  26 m up** so the back towers' feet show over the wall (the wall stays 16 m away so it stays hittable). On launch
+  the camera **swoops in behind and above the corpse and follows it**. On landing it **holds on the body until it
+  stops**. If it scored, it **stays on that tower while the nobles come out** (§5), then **glides back to the
+  overview**. With reduced motion (the device's setting), it **cuts between views instead of gliding**. (Claude's
+  calls, for the user to tune: the overview sits 28 m up and 12 m behind the catapult, a little over the 26 so the
+  feet clear the wall's spikes; the follow sits about 6.5 m behind and 3 m above the body, and once it lands, higher
+  and closer so it looks down over the wall; the tower view holds at least 3 s, and up to 6 s until the first noble
+  out has vomited and gone down; the glide back takes about 1.1 s; a late in on an earlier corpse brings nobles out but doesn't move the
+  camera; with reduced motion the follow still tracks the body, without the swoop; the names under the head spikes
+  hide while the camera is away)
 - **A green meadow, not a desert.** (user, 2026-12-12) Real grass blades that sway in the wind (like Baby
   Toss's lawn), with clover and wildflowers among them.
 - **A lively scene.** (user, 2026-12-12) Trees and bushes around the field, clouds in the sky, warm
@@ -77,9 +87,12 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - **The towers stand well apart:** the back towers about 8 m to each side of the middle. (user, 2026-12-12)
 - Sizes and distances (Claude's call, for the user to tune): the wall 16 m from the catapult and 4.5 m high, with
   merlons and spikes on top; the near tower 20.5 m away, the back towers 27 m away and 8 m to each side; towers
-  7 m tall, 4.8 m across, with a pit 3.8 m across and 1.2 m deep at the top. The view is from behind and above
-  the catapult, high enough to see the towers' tops over the wall; on a wide screen it sits a little lower so a
-  strip of sky shows.
+  7 m tall, 4.8 m across, with a pit 3.8 m across and 1.2 m deep at the top. The overview looks down from behind
+  and above the catapult, about 26 m up (user); there is no strip of sky any more. (Claude's call)
+- **Doors for the nobles** (§5). (user, 2026-12-12) The near tower has a door at the top; the back towers have a
+  door at the foot, on the ground behind the wall. (Claude's call: the near tower's door is in a small stone stair
+  turret on the back of its top, opening sideways onto the battlements; the back towers' doors face the catapult.
+  Neither door touches the physics, so the towers play as before.)
 
 ## 5. The corpses
 - Ragdolls with a head, body, arms and legs, like Baby Toss's babies but grown men. Cartoon look, full gore.
@@ -101,6 +114,20 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - In the catapult the corpse lies across the bucket, face up. (Claude's call)
 - Corpses stay where they land for the rest of the turn; the field is cleared between turns. (Claude's call, as
   in Baby Toss)
+
+### Sick nobles
+- **When a corpse scores, 1 to 3 nobles come out, stagger and vomit, then collapse and lie there for the rest of
+  the turn.** Corpses can knock into them. (user, 2026-12-12)
+  - **Near tower:** they come out of a door at the top and stagger along the battlements. (user)
+  - **Back towers:** they come out of a door at the tower's foot. (user)
+- (Claude's calls, for the user to tune) They wear noble clothing: a rich robe in one of a few deep colours with a
+  gold belt and chain, a velvet cap, pale hose, no wounds, eyes open. They come out one after another, stagger a
+  few steps (along the top of the battlements on the near tower, climbing over the merlons; out onto the grass at
+  the back towers), stop, lean over and vomit (on the near tower, over the outside), then go limp as ragdolls like
+  the corpses. On the near tower they fall back onto the top, which may tip them into the pit; a noble never
+  scores. A corpse that touches a standing noble knocks them down at once. Vomit splats where it lands, like blood.
+  The field is cleared of them between turns. Late ins bring nobles out too. The turn's last corpse waits for its
+  nobles to go down before the turn ends.
 
 ### Live corpses
 - **A live corpse** is still alive. Before launch it **twitches and groans** in the catapult, so it's clear you have
@@ -184,6 +211,7 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   recorded groan** from a live corpse in the catapult. (user, 2026-12-12) Both are public-domain (CC0) recordings
   from Freesound, so no credit is needed; sources in DECISIONS.md. Pitch varies a little each time. (Claude's
   call)
+- A retch when a noble vomits, made by the page. (Claude's call)
 - Sound has its own on/off setting, on by default.
 
 ## 11. Settings
@@ -197,3 +225,5 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 1. **Feel** (§4, §5, §8): distances, catapult power, live-corpse drift and how easily limbs come off need the user
    to play and tune them.
 2. **Tiebreak** (§6): the highest score wins, with tiebreak turns for a tie. Confirm.
+3. **Camera and nobles** (§4, §5): how close the follow camera sits, how long it holds on the tower, how long the
+   nobles take, and the near tower's nobles climbing over the merlons need the user to see them in play.

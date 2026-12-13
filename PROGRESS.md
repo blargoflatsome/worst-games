@@ -42,8 +42,14 @@ Current state only. Update at the end of every session.
   wildflowers; trees, bushes, clouds, warm late-afternoon light; a Mongol camp with gers, banners and a smoking
   campfire behind the catapult; smoke behind the castle; back towers 8 m to each side; floppy corpses with elbows
   and knees; a real recorded CC0 scream and groan built into the page (sources in DECISIONS.md).
-- **Next:** the user plays it and tunes the feel (SPEC §13), including how floppy the corpses are; then flavour
-  (calls, taglines, winner lines, skulls on the wall) in the user's words.
+- **Sick nobles and a follow camera** (2026-12-12, same branch, not merged): the overview is 28 m up so the back
+  towers' feet show over the wall; the camera follows each corpse, holds where it lands, visits the tower it scored
+  in and glides back (cuts with reduced motion); 1 to 3 nobles come out of the tower (a turret door on top of the
+  near tower, a door at the foot of the back towers), stagger, vomit and go limp; corpses knock them down.
+- **Next:** the user plays it and tunes the feel (SPEC §13), including how floppy the corpses are and the camera and
+  nobles' timing; then flavour (calls, taglines, winner lines, skulls on the wall) in the user's words.
+- Noticed, not fixed: with 12 players the HUD's name pill wraps a short name at 360 px, and the 12-player
+  scoreboard covers the right back tower on a phone.
 
 ## Not yet done to the standards
 - Setup screen labels are still in the markup (fine by §4); the script's messages are in `MSG`.

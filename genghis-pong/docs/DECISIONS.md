@@ -46,3 +46,20 @@ decisions at the end.
   swings 60% faster and winds back twice as fast; a corpse counts as stopped after 0.35 s, the next is loaded 0.6 s
   later, the turn banner shows 1 s; full aim at a quarter of the width, at most 320 px; stakes either side of the
   catapult in player order, heads bigger than life, tiebreak points add heads, names as labels under the stakes.
+- 2026-12-12: The wall hides the back towers' feet. The user: keep the wall at 16 m (it must stay hittable) and
+  raise the overview camera to about 26 m so the feet show. (user)
+- 2026-12-12: Sick nobles: when a corpse scores, 1 to 3 nobles come out, stagger and vomit, then collapse and lie
+  there for the rest of the turn; corpses can knock into them. Near tower: a door at the top, staggering along the
+  battlements. Back towers: a door at the tower's foot. (user)
+- 2026-12-12: Follow camera: on launch it swoops in behind and above the corpse and follows it; on landing it holds
+  on the body until it stops; if it scored it stays on that tower while the nobles come out, then glides back to
+  the overview. Aiming is always from the overview. Reduced motion cuts between views instead of gliding. (user)
+- 2026-12-12: How (Claude's calls, for the user to tune): the near tower's door is in a small stair turret on the
+  back of its top and the back towers' doors face the catapult, neither touching the physics; nobles in rich robes,
+  gold belt and chain, velvet cap, no wounds; near-tower nobles climb over the merlons as they stagger and fall back
+  onto the top; a corpse touching a standing noble knocks them down; vomit splats like blood; a page-made retch;
+  the overview at 28 m up and 12 m behind the catapult (26 m left the near feet behind the spikes), with no strip of
+  sky; the follow sits about 6.5 m behind and 3 m above, the tower view holds 3 to 6 s (until the first noble is
+  down), the glide back about 1.1 s;
+  late ins bring nobles but don't move the camera; the head-spike names hide while the camera is away; the turn's
+  last corpse waits for its nobles to go down.
