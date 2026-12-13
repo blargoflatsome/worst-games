@@ -88,10 +88,10 @@ fieldset.opt legend{float:left;width:100%;padding:0;margin-bottom:8px}
 #meter{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(90px,calc(env(safe-area-inset-bottom,0px) + 90px));width:16px;height:34vh;max-height:240px;border-radius:10px;background:#ffffffb0;overflow:hidden;box-shadow:0 2px 8px #0003;pointer-events:none}
 #meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(var(--redbg),var(--orange) 60%,var(--yellow))}
 #pull{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0009;pointer-events:none}
-#pop{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);font-size:clamp(44px,12vw,92px);color:var(--red);text-shadow:0 4px 0 #000,0 0 24px #0008;pointer-events:none;white-space:nowrap;text-align:center;line-height:1}
-#pop small{display:block;font-size:.3em;color:var(--yellow);margin-top:8px;letter-spacing:.02em}
-#pop.show{animation:pop 1.4s ease-out both}
-@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+/* names under the head spikes (SPEC §4); the scoreboard and screen-reader messages carry the same, so they're hidden from AT */
+#spikes{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#spikes span{position:absolute;transform:translateX(-50%);font-size:12px;font-weight:800;line-height:1.35;padding:1px 6px;border-radius:7px;background:#000000c0;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#spikes span.on{color:#18171b;background:var(--yellow)}
 #banner{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 24px;text-align:center;box-shadow:0 10px 30px #0005;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
 #banner .red{font-size:26px;line-height:1.15;overflow-wrap:break-word;text-transform:none}
 #banner div:last-child{font-weight:800;color:var(--muted)}
@@ -111,7 +111,7 @@ dialog h2{margin:0 0 8px;font-size:26px;line-height:1.15;overflow-wrap:anywhere;
 #menu{align-items:flex-end}
 #menu .card{width:100%;max-height:78%;padding:18px}
 }
-@media (prefers-reduced-motion:reduce){#pop.show{animation:none;opacity:1}#alive.pulse{animation:none}}
+@media (prefers-reduced-motion:reduce){#alive.pulse{animation:none}}
 </style>
 </head>
 <body>
@@ -128,7 +128,7 @@ dialog h2{margin:0 0 8px;font-size:26px;line-height:1.15;overflow-wrap:anywhere;
 <div id="hint" hidden>Press on the field, pull down to load the catapult and let go to launch. Pull farther to launch farther; pull left or right to aim.</div>
 <div id="meter" hidden><i></i></div>
 <div id="pull" hidden></div>
-<div id="pop" class="red" hidden></div>
+<div id="spikes" aria-hidden="true" hidden></div>
 <div id="banner" hidden><div class="red" id="bannerName"></div><div id="bannerSub"></div></div>
 
 <div class="overlay" id="menu">
@@ -184,7 +184,7 @@ const MSG={
   no3d:'The 3D engine did not load. Check your connection and reload.',
   turn:n=>n+"'s turn",corpses3:'3 corpses',tiebreak:'Tiebreak: most points this turn',
   tiebreakStart:'Tiebreak! Most points this turn',stillTied:'Still tied! Most points this turn',
-  pts:p=>p===1?'1 PT':p+' PTS',lateIn:'Late in!',allIn:'All three in',eachTower:'One in each tower',
+  lateIn:'Late in!',allIn:'All three in',eachTower:'One in each tower',
   winner:n=>n+' wins',corpsesLeft:n=>n+' corpses left',alive:'This corpse is alive',
   round:r=>`Round ${r} · first to ${TARGET}`,tbBoard:'Tiebreak · most points',
   diff:{easy:'No live corpses.',normal:'Now and then a corpse is still alive.',hard:'Every corpse is alive.'},
@@ -306,7 +306,7 @@ TOWERS.forEach(buildTower);
 /* ---------- catapult (SPEC §7) ----------
    A wooden torsion catapult. The arm turns on an axle: pulled down past flat to set power, it swings up and
    forward on release and the corpse leaves the bucket at RELEASE. The whole catapult turns on its base to aim. */
-const CAT={pivot:[0,1.6,.3],arm:4.5,loaded:-.12,pullDown:.32,release:1.95,stop:2.2,swing:20,reload:3};
+const CAT={pivot:[0,1.6,.3],arm:4.5,loaded:-.12,pullDown:.32,release:1.95,stop:2.2,swing:32,reload:6}; // quick (SPEC §7)
 const wood=std('#7a5232',{roughness:.8}),woodDark=std('#553820',{roughness:.85}),rope=std('#b9a27a',{roughness:1});
 const catapult=new THREE.Group();scene.add(catapult);
 {
@@ -464,13 +464,9 @@ const geo={sph:new THREE.SphereGeometry(1,18,12),cyl:new THREE.CylinderGeometry(
 function mk(g,mat,sx,sy,sz){const m=new THREE.Mesh(g,mat);m.scale.set(sx,sy??sx,sz??sx);m.castShadow=true;return m}
 const at=(m,x,y,z)=>{m.position.set(x,y,z);return m};
 const along=(m,d)=>{m.quaternion.setFromUnitVectors(UP,new THREE.Vector3(...d).normalize());return m};
-// a corpse's drawing: one group per part, placed from its physics body (or posed in the bucket)
-function corpseVisual(look){
-  const skin=std(look.skin,{roughness:.7}),tunic=std(look.tunic),pants=std(look.pants),boot=std('#2a2018'),hairM=look.hair?std(look.hair):null;
-  const v={g:new THREE.Group(),parts:[],mats:[skin,tunic,pants,boot,hairM].filter(Boolean),stumps:[]};scene.add(v.g);
-  const parts=PART_DEF.map(()=>{const p=new THREE.Group();v.g.add(p);return p});v.parts=parts;
-  // head
-  const H=parts[0];H.add(mk(geo.sph,skin,.14,.15,.14));
+// a head: skin, hair or helmet, dead and live eyes, a mouth and sometimes a gash (v gets the eyes and mouth)
+function buildHead(H,look,skin,hairM,v){
+  H.add(mk(geo.sph,skin,.14,.15,.14));
   if(look.helmet){H.add(at(mk(geo.sph,std('#6f6f74',{metalness:.6,roughness:.4}),.15,.1,.15),0,.03,0));H.add(at(mk(geo.cone,std('#6f6f74',{metalness:.6,roughness:.4}),.05,.14,.05),0,.17,0))}
   else if(hairM)H.add(at(mk(geo.sph,hairM,.145,.09,.145),0,.05,-.01));
   const eyeW=std('#f4f1e8',{roughness:.4}),pup=std('#111');
@@ -482,6 +478,13 @@ function corpseVisual(look){
   v.liveEyes.visible=false;
   v.mouth=at(mk(geo.sph,std('#3a0d0b'),.04,.012,.02),0,-.065,.125);H.add(v.mouth);
   if(look.gash){const g2=mk(geo.box,gore.red,.09,.02,.02);g2.position.set(.06,.09,.11);g2.rotation.z=.5;H.add(g2)}
+}
+// a corpse's drawing: one group per part, placed from its physics body (or posed in the bucket)
+function corpseVisual(look){
+  const skin=std(look.skin,{roughness:.7}),tunic=std(look.tunic),pants=std(look.pants),boot=std('#2a2018'),hairM=look.hair?std(look.hair):null;
+  const v={g:new THREE.Group(),parts:[],mats:[skin,tunic,pants,boot,hairM].filter(Boolean),stumps:[]};scene.add(v.g);
+  const parts=PART_DEF.map(()=>{const p=new THREE.Group();v.g.add(p);return p});v.parts=parts;
+  buildHead(parts[0],look,skin,hairM,v);
   // chest and hips
   const C=parts[1];C.add(at(mk(geo.sph,tunic,.23,.27,.16),0,0,0));C.add(at(mk(geo.cyl,std('#3a2a1a'),.2,.05,.15),0,-.22,0));
   for(let i=0;i<2;i++){const w=mk(geo.sph,gore.red,.05,.06,.02);w.position.set(rand(-.12,.12),rand(-.12,.12),.15);C.add(w)}
@@ -583,6 +586,63 @@ function bloodTick(dt){
 }
 function clearBlood(){drops.length=0;splats.count=0;bGeo.setDrawRange(0,0)}
 
+/* ---------- head spikes (SPEC §4) ----------
+   One sharpened stake per player in a row in front of the camp, either side of the catapult, in player order from
+   left to right; a severed head goes on for each point. Heads are a little bigger than life so they read on a
+   phone; the names are page labels under the stakes. Numbers are Claude's calls. */
+const SPIKES={z:-2,gap:2.3,span:5,maxStep:1.8,h:4.4,top:4.05,low:1.1,step:.62,head:2.4};
+const stakeMat=std('#6b4a2c',{roughness:.9}),stakeGeo=new THREE.CylinderGeometry(.055,.075,SPIKES.h,8),tipGeo=new THREE.ConeGeometry(.055,.32,8);
+let spikes=[];
+function buildSpikes(n){
+  spikes.forEach(k=>{scene.remove(k.g);k.heads.forEach(h=>h.mats.forEach(m=>m.dispose()))});spikes=[];$('#spikes').textContent='';
+  const L=Math.ceil(n/2),R=n-L,step=Math.min(SPIKES.maxStep,SPIKES.span/Math.max(1,Math.max(L,R)-1));
+  const xs=[...Array(L)].map((_,k)=>-(SPIKES.gap+(L-1-k)*step)).concat([...Array(R)].map((_,k)=>SPIKES.gap+k*step));
+  xs.forEach((x,i)=>{
+    const g=new THREE.Group();g.position.set(x,0,SPIKES.z+(i%2?.25:0));scene.add(g);
+    const st=new THREE.Mesh(stakeGeo,stakeMat);st.position.y=SPIKES.h/2;st.rotation.z=rand(-.04,.04);st.castShadow=true;g.add(st);
+    const tip=new THREE.Mesh(tipGeo,gore.dark);tip.position.y=SPIKES.h+.16;g.add(tip);
+    const label=document.createElement('span');$('#spikes').append(label);
+    spikes.push({g,x,heads:[],label,step});
+  });
+  $('#spikes').hidden=!n;placeSpikeNames();
+}
+// a severed head: a corpse's head with a bloody neck, stuck on the stake
+function severedHead(){
+  const look={skin:pick(SKINS),hair:Math.random()<.75?pick(HAIRS):null,helmet:Math.random()<.25,gash:Math.random()<.6};
+  const skin=std(look.skin,{roughness:.7}),hairM=look.hair?std(look.hair):null,h=new THREE.Group(),H=new THREE.Group(),v={};
+  buildHead(H,look,skin,hairM,v);v.mouth.scale.set(.04,.03,.02);
+  H.add(at(mk(geo.cyl,gore.red,.075,.05,.075),0,-.14,0));H.add(at(mk(geo.sph,gore.dark,.05,.03,.05),0,-.17,.01));
+  H.rotation.set(rand(-.25,.15),rand(-.6,.6),rand(-.25,.25));h.add(H);h.scale.setScalar(SPIKES.head);
+  h.mats=[skin,hairM].filter(Boolean);return h;
+}
+// heads on each stake = that player's points, tiebreak points included
+function syncSpikes(){
+  spikes.forEach((k,i)=>{
+    const p=S.players[i];if(!p)return;
+    k.label.textContent=p.name;k.label.classList.toggle('on',i===S.turn&&S.phase!=='over');
+    const want=p.score+(S.tb&&S.tb.pts[i]||0);
+    while(k.heads.length<want){const h=severedHead();h.vy=0;k.g.add(h);k.heads.push(h);h.position.y=SPIKES.h+1.8}
+    const gap=Math.min(SPIKES.step,(SPIKES.top-SPIKES.low)/Math.max(1,k.heads.length-1));
+    k.heads.forEach((h,j)=>{h.target=SPIKES.top-j*gap});
+  });
+}
+// new heads drop onto the stake; heads slide down to make room
+function spikeTick(dt){
+  for(const k of spikes)for(const h of k.heads){
+    if(h.position.y<=h.target){h.position.y=h.target;continue}
+    h.vy+=18*dt;h.position.y=Math.max(h.target,h.position.y-h.vy*dt);
+    if(h.position.y===h.target){if(h.vy>4)sfx.splat(.6);h.vy=0}
+  }
+}
+// labels under the stakes, staggered in two lines when the stakes are close together on screen
+const _sp=new THREE.Vector3();
+function placeSpikeNames(){
+  if(!spikes.length)return;
+  const px=x=>{_sp.set(x,0,SPIKES.z).project(camera);return [(_sp.x+1)/2*innerWidth,(1-_sp.y)/2*innerHeight]};
+  const stepPx=spikes.length>1?Math.abs(px(spikes[1].x)[0]-px(spikes[0].x)[0]):200,two=stepPx<70;
+  spikes.forEach((k,i)=>{const [x,y]=px(k.x);Object.assign(k.label.style,{left:x+'px',top:(y+4+(two&&i%2?18:0))+'px',maxWidth:Math.max(30,(two?2:1)*stepPx-6)+'px'})});
+}
+
 /* ---------- live corpses (SPEC §5) ----------
    Before launch: twitches and groans in the bucket. In flight: wiggles, spins and drifts to one side, picked at
    launch. Drift is a share of its weight; numbers to tune (Claude's call). */
@@ -613,8 +673,9 @@ const coreSpeed=c=>Math.max(...CORE.map(i=>c.bodies[i].velocity.length()));
 /* ---------- aiming and launching ---------- */
 const aim={yaw:0,power:0,active:false};
 // Power sets the square of the speed, so each step of power adds about the same distance (as Baby Toss, SPEC §8).
-// With these numbers the near tower is at about 0.40 power and the back towers about 0.65.
-const LAUNCH={min:10,max:20.1,pitch:.85,scatter:.008,aimMax:.42,spin:[2,4.5]};
+// A flatter, faster throw (SPEC §8): about 34°. With these numbers the near tower is at about 0.40 power and the
+// back towers about 0.65.
+const LAUNCH={min:9.95,max:21.45,pitch:.6,scatter:.008,aimMax:.42,spin:[2,4.5]};
 const launchSpeed=()=>Math.sqrt(LAUNCH.min**2+aim.power*(LAUNCH.max**2-LAUNCH.min**2));
 const forward=yaw=>new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
 // the corpse in the bucket: lying across it, face up, head to one side and legs dangling over the other
@@ -700,13 +761,13 @@ function nextTurn(){
 }
 function startGame(){
   S.players=setup.players.map(p=>({name:p.name.trim()||'Player',score:0}));
-  S.pos=0;S.turn=0;S.round=0;S.tb=null;S.first=true;$('#menu').hidden=true;closeDlg('#over');$('#hud').hidden=false;startTurn();
+  S.pos=0;S.turn=0;S.round=0;S.tb=null;S.first=true;$('#menu').hidden=true;closeDlg('#over');$('#hud').hidden=false;buildSpikes(S.players.length);startTurn();
 }
 function startTurn(sub){
   clearCorpses();clearBlood();S.pending=null;S.flying=null;S.left=3;S.ins=[];S.liveUsed=false;
   $('#bannerName').textContent=MSG.turn(current().name);$('#bannerSub').textContent=sub||(S.tb?MSG.tiebreak:MSG.corpses3);$('#banner').hidden=false;
   say(MSG.turn(current().name)+'. '+$('#bannerSub').textContent);
-  S.phase='banner';S.wait=1.4;hud();
+  S.phase='banner';S.wait=1;hud();
 }
 let held=null,heldLook=null;
 function readyLaunch(){
@@ -733,7 +794,7 @@ function release(){
 /* Watching the field until the turn ends (SPEC §6). A corpse's state: 'flying' (just launched), 'in' (scored,
    keeps its point), 'out' (stopped outside a tower; can still be late in), 'gone' (off the field), 'pose' (the
    menu picture). */
-const STOPPED=.5; // seconds a corpse must be still to count as stopped
+const STOPPED=.35; // seconds a corpse must be still to count as stopped
 const SAME_MOMENT=.35; // corpses that stop within this many seconds of each other score together
 const SETTLE_MAX=6; // the last corpse's turn waits at most this long for everything to stop
 const inPlay=c=>c.state!=='pose'&&c.state!=='gone';
@@ -751,21 +812,20 @@ function watchField(dt){
 function land(c,T,late){
   const P=S.pending||(S.pending={pts:0,t:SAME_MOMENT,late:false,allIn:false,each:false,n:0});
   if(T){const r=scoreCorpse(T.i);P.pts+=r.pts;P.n++;P.allIn=P.allIn||r.allIn;P.each=P.each||r.each;if(late)P.late=true}
-  if(c===S.flying){S.flying=null;S.phase='between';S.wait=1.5}
+  if(c===S.flying){S.flying=null;S.phase='between';S.wait=.6}
 }
 function resolvePending(){
   const P=S.pending;S.pending=null;addPoints(P.pts);
   const note=[P.each?MSG.eachTower:P.allIn?MSG.allIn:'',P.pts&&P.late?MSG.lateIn:''].filter(Boolean).join(' · ');
-  call(MSG.pts(P.pts),note);sfx.score(P.pts);
+  sfx.score(P.pts);
   say(MSG.said(current().name,P.pts,S.tb?(S.tb.pts[S.turn]||0):current().score)+(note?'. '+note:''));
   hud();
 }
-function call(text,note){const pop=$('#pop');pop.textContent=text;if(note){const s=document.createElement('small');s.textContent=note;pop.append(s)}pop.hidden=false;pop.classList.remove('show');void pop.offsetWidth;pop.classList.add('show')}
 function say(text){const s=$('#say');s.textContent='';setTimeout(()=>s.textContent=text,30)}
 function afterLaunch(){if(S.left>0)readyLaunch();else{S.phase='settling';S.wait=SETTLE_MAX}}
 function endTurn(){const r=nextTurn();if(r.winner!=null){S.turn=r.winner;S.phase='done';S.wait=.6}else{S.turn=r.next;startTurn(r.sub)}}
 function gameOver(){
-  S.phase='over';const w=current();$('#overH').textContent=MSG.winner(w.name);
+  S.phase='over';syncSpikes();const w=current();$('#overH').textContent=MSG.winner(w.name);
   $('#final').innerHTML=[w,...S.players.filter(s=>s!==w)].map(s=>`<li><span>${esc(s.name)}</span><span>${s.score}</span></li>`).join('');
   $('#hud').hidden=true;openDlg('#over');
 }
@@ -778,13 +838,14 @@ function hud(){
   const liveNow=S.phase==='aim'&&S.live;$('#alive').hidden=!liveNow;$('#alive').classList.toggle('pulse',liveNow);
   $('#board').innerHTML=S.players.map((p,i)=>`<div class="row${i===S.turn?' on':''}"><span>${esc(p.name)}</span><span>${p.score}${S.tb&&S.tb.players.includes(i)?` <em>+${S.tb.pts[i]||0}</em>`:''}</span></div>`).join('')
     +`<div class="to">${S.tb?MSG.tbBoard:MSG.round(S.round+1)}</div>`;
+  syncSpikes();
 }
 
 /* ---------- input ---------- */
 /* Pull down to load (SPEC §7–8): press anywhere on the field and pull down; how far sets the power and pulls the
    catapult's arm down. Pull sideways to aim the same way. The launch uses where the finger was a moment before it
    lifted, so lifting off doesn't change it. Pulling back to the start cancels. */
-const PULL={full:.33,fullMin:160,fullMax:320,aimWidth:500,aimGain:.7,lookback:80};
+const PULL={full:.33,fullMin:160,fullMax:320,aim:.25,aimMax:320,lookback:80}; // full aim in a quarter of the width (SPEC §8)
 let drag=null,lastCreak=0;
 function setArmFromAim(){catapult.rotation.y=aim.yaw;if(arm.state==='rest')setArm(CAT.loaded-CAT.pullDown*aim.power)}
 canvas.addEventListener('pointerdown',e=>{
@@ -796,7 +857,7 @@ addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y,full=Math.max(PULL.fullMin,Math.min(innerHeight*PULL.full,PULL.fullMax));
   const p=Math.max(0,Math.min(1,dy/full));if(Math.abs(p-aim.power)>.08&&performance.now()-lastCreak>160){lastCreak=performance.now();sfx.creak()}
-  aim.power=p;aim.yaw=Math.max(-LAUNCH.aimMax,Math.min(LAUNCH.aimMax,drag.yaw0-dx/Math.min(innerWidth,PULL.aimWidth)*PULL.aimGain));
+  aim.power=p;aim.yaw=Math.max(-LAUNCH.aimMax,Math.min(LAUNCH.aimMax,drag.yaw0-dx/Math.min(innerWidth*PULL.aim,PULL.aimMax)*LAUNCH.aimMax));
   drag.hist.push({t:e.timeStamp,power:aim.power,yaw:aim.yaw});
   while(drag.hist.length>2&&drag.hist[1].t<e.timeStamp-300)drag.hist.shift();
   setArmFromAim();showGuide(aim.power>.02);
@@ -843,7 +904,7 @@ function frame(){
   if(!S.paused){
     world.step(1/240,dt,14);doTears();
     for(const c of corpses){c.age+=dt;c.sndCD-=dt;c.screamT-=dt;drawBodies(c);if(c.live)setEyes(c.v,true,c.screamT>0)}
-    armTick(dt);heldTick(dt,t);bloodTick(dt);
+    armTick(dt);heldTick(dt,t);bloodTick(dt);spikeTick(dt);
     sceneryTick(dt,t);
     if(['aim','swing','flying','between','settling'].includes(S.phase))watchField(dt);
     if(S.pending){S.pending.t-=dt;if(S.pending.t<=0)resolvePending()}
@@ -853,7 +914,7 @@ function frame(){
   }
   renderer.render(scene,camera);requestAnimationFrame(frame);
 }
-function resize(){const w=innerWidth,h=innerHeight,V=w/h<.8?VIEW.tall:VIEW.wide;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=V.fov;camera.position.copy(V.cam);camera.lookAt(V.look);camera.updateProjectionMatrix()}
+function resize(){const w=innerWidth,h=innerHeight,V=w/h<.8?VIEW.tall:VIEW.wide;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=V.fov;camera.position.copy(V.cam);camera.lookAt(V.look);camera.updateProjectionMatrix();camera.updateMatrixWorld();placeSpikeNames()}
 addEventListener('resize',resize);resize();
 
 /* ---------- graphics quality ----------
@@ -896,7 +957,7 @@ $('#gear').addEventListener('click',pause);
 $('#resume').addEventListener('click',resume);
 $('#settings').addEventListener('close',()=>{if(S.paused)resume()}); // Esc closes the pause window
 $('#over').addEventListener('cancel',e=>e.preventDefault()); // the game is over: pick Play again or Change players
-function toMenu(){S.paused=false;closeDlg('#settings');closeDlg('#over');S.phase='menu';S.pending=null;S.flying=null;S.players=[];clearCorpses();clearBlood();if(held){disposeVisual(held);held=null}showGuide(false);['#hud','#hint','#banner','#pop','#pull'].forEach(s=>$(s).hidden=true);$('#menu').hidden=false;renderPlayers();posed()}
+function toMenu(){S.paused=false;closeDlg('#settings');closeDlg('#over');S.phase='menu';S.pending=null;S.flying=null;S.players=[];clearCorpses();clearBlood();buildSpikes(0);if(held){disposeVisual(held);held=null}showGuide(false);['#hud','#hint','#banner','#spikes','#pull'].forEach(s=>$(s).hidden=true);$('#menu').hidden=false;renderPlayers();posed()}
 $('#quit').addEventListener('click',toMenu);$('#change').addEventListener('click',toMenu);
 $('#again').addEventListener('click',()=>{closeDlg('#over');startGame()});
 

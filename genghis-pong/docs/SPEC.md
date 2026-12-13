@@ -19,7 +19,8 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - **Name:** Genghis Pong. (user) The logo is the user's own: red angular "GENGHIS" with a yellow line through it,
   and "PONG" in orange outline letters ([photos/logo.jpg](photos/logo.jpg)).
 - **First version: the basic game only.** Calls, taglines, winner lines and other flavour come later, in the user's
-  words. (user, 2026-12-12) Until then the calls are plain: "1 PT", "0 PTS".
+  words. (user, 2026-12-12) Points show as severed heads on each player's spike (§4), not as a call on the
+  screen. (user, 2026-12-12)
 
 ### How to work
 - **Spec first.** Before building something new or different, say which parts of this spec change and get the
@@ -67,6 +68,12 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   **same size** and each is worth **1 point**. (user) Round, grey stone, crenellated at the top, open so a corpse
   can drop in. (user, from the photos)
 - **No limit** on how many corpses a tower holds. (user, 2026-12-12)
+- **Head spikes.** (user, 2026-12-12) One spike per player, in a row in front of the Mongol camp, each with the
+  player's name; a severed head goes on a player's spike for each point they score. They show on a phone too.
+  (Claude's call: sharpened wooden stakes in one row either side of the catapult, in player order from left to
+  right, closer together the more players there are; heads a little bigger than life so they read on a phone; a
+  new head drops onto the spike; tiebreak points add heads too; the name is a label under each spike, the current
+  player's highlighted, staggered in two lines when the spikes are close)
 - **The towers stand well apart:** the back towers about 8 m to each side of the middle. (user, 2026-12-12)
 - Sizes and distances (Claude's call, for the user to tune): the wall 16 m from the catapult and 4.5 m high, with
   merlons and spikes on top; the near tower 20.5 m away, the back towers 27 m away and 8 m to each side; towers
@@ -128,7 +135,8 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   A corpse that stops with its body in scores right away and keeps its point even if knocked out. (Claude's
   call, as in Baby Toss)
 - The turn ends when its last corpse (and everything it set moving) stops; the wait is at most 6 s. (Claude's
-  call, as in Baby Toss)
+  call, as in Baby Toss) A corpse counts as stopped after 0.35 s still; the next corpse is loaded 0.6 s after the
+  last one stops, and the turn banner shows for 1 s. (Claude's calls, made shorter at the user's ask, 2026-12-12)
 
 ### Winning
 - **First to 6** wins, **not 6 exactly**: going over is fine, there is no bust. (user, 2026-12-12)
@@ -141,12 +149,16 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - **Pull the catapult arm down to set power, aim side to side, release.** (user) The corpse is loaded in the
   catapult's bucket before each launch.
 - The catapult turns on its base to aim. (Claude's call)
+- **Quick.** (user, 2026-12-12) The arm swings fast and winds back fast, and the next corpse is loaded soon after
+  the last one lands. (Claude's call: how fast)
 
 ## 8. Controls (Claude's call)
 - **Touch or mouse:** press anywhere on the field and drag down to pull the arm down; how far sets the power (full
   power at a third of the screen height, 160 to 320 px). Drag left to aim left and right to aim right, up to about
-  24° each way; the catapult turns to show it. Let go to launch. Power sets the square of the speed, so the near
-  tower is at about 40% power and the back towers about 65%. The same feel as Baby Toss's pull-back (its §8): a ring where the pull started
+  24° each way, reached in **about a quarter of the screen width** from where the press started (user,
+  2026-12-12; at most 320 px, Claude's call); the catapult turns to show it. Let go to launch.
+- **A flatter, faster throw** (user, 2026-12-12): the corpse leaves at about 34° and gets there sooner. Power sets
+  the square of the speed, so the near tower is at about 40% power and the back towers about 65%. (user) The same feel as Baby Toss's pull-back (its §8): a ring where the pull started
   (dragging back to it cancels), a power bar, and a short aim line on the ground.
 - **Keyboard:** Left and Right aim, Up and Down set power, Space or Enter launches.
 - A hint near the top explains dragging before the first launch of a game.
@@ -157,7 +169,8 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - **Setup:** the logo in the logo's lettering, the rules in the user's words, players, difficulty (Easy, Normal,
   Hard, with a line saying what each means), Sound, and a Start button.
 - **Playing:** the current player, how many of their 3 corpses are left, the scoreboard (every player's score and
-  the target), and a settings button.
+  the target), and a settings button. The head spikes (§4) show the points; there is no big points call. Screen
+  readers are still told each score. (user, 2026-12-12)
 - **Paused:** Sound, Keep playing, Quit to setup.
 - **Game over:** "<name> wins", the final scores, Play again (same players) and Change players.
 - Pause and Game over are native modal windows: Escape closes Pause and keeps playing. (Claude's call)

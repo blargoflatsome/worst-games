@@ -36,3 +36,13 @@ decisions at the end.
   8 m to each side; aim up to about 24° each way and a little more top speed so the near tower is still about 40%
   power and the back towers about 65%; joints much softer, with elbows and knees; wide screens use a lower camera
   that shows a strip of sky, phones keep the higher one so the towers show over the wall.
+- 2026-12-12: After playing: "Launching a body feels slow, aiming is difficult depending on where you touch the
+  screen maybe the catapult doesnt move as far as it should as you drag. Instead of points displaying on the screen
+  could each player get a spike and as they get points severed heads are placed on the spike." So: a flatter,
+  faster throw, a faster catapult and shorter waits between corpses; full aim in about a quarter of the screen
+  width from the press; a head spike per player in front of the camp instead of the points call. (user)
+- 2026-12-12: How (Claude's calls, for the user to tune): the throw leaves at about 34° instead of 49° and takes
+  about 1.6 s to the near tower instead of 2 s (near tower still about 40% power, back towers about 65%); the arm
+  swings 60% faster and winds back twice as fast; a corpse counts as stopped after 0.35 s, the next is loaded 0.6 s
+  later, the turn banner shows 1 s; full aim at a quarter of the width, at most 320 px; stakes either side of the
+  catapult in player order, heads bigger than life, tiebreak points add heads, names as labels under the stakes.
