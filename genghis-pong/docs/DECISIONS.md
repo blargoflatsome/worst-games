@@ -22,3 +22,17 @@ decisions at the end.
   away, closer than first planned so one view shows the catapult and the tower tops over the wall; drag left aims
   left (Baby Toss's slingshot aims the other way, but a catapult turns towards the drag); the corpse lies across the
   bucket so it's in view; crosses for dead eyes, open eyes for live corpses.
+- 2026-12-12: After playing: "The game looks very bland and boring. The sound when you throw a corpse is nothing like
+  a scream. The bodys are too stiff. The ground should be grassy not a desert. The towers should be further apart."
+  So: a green meadow with swaying grass, clover and wildflowers; back towers about 8 m to each side; floppy corpses
+  with elbows and knees; trees, bushes, clouds, warm late-afternoon light and stronger colours, a Mongol camp
+  behind the catapult and smoke behind the castle; a real recorded scream and groan instead of made-up voices,
+  which ends the "no sound files" rule. (user)
+- 2026-12-12: The sounds, both CC0 1.0 (public domain, no credit needed), trimmed and built into the page as MP3:
+  the scream is 2.85 s (19.05–21.9 s) of "Man screaming.wav" by Archeos, https://freesound.org/s/325548/ ; the
+  groan is "Groan_male_normalised.wav" (uploader's account since deleted), https://freesound.org/s/171758/ ,
+  0.35–3.65 s. Taken from Freesound's MP3 previews. (Claude's call: which recordings and which part)
+- 2026-12-12: With the towers farther apart (Claude's calls, for the user to tune): near tower 20.5 m, back towers
+  8 m to each side; aim up to about 24° each way and a little more top speed so the near tower is still about 40%
+  power and the back towers about 65%; joints much softer, with elbows and knees; wide screens use a lower camera
+  that shows a strip of sky, phones keep the higher one so the towers show over the wall.

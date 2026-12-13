@@ -38,8 +38,12 @@ Current state only. Update at the end of every session.
   ragdoll corpses with gore and limbs that come off, live corpses by difficulty, scoring with both bonuses, first
   to 6 with the round finishing and tiebreaks, setup, pause and game over, sound, a home page card. Everything in
   the [SPEC](genghis-pong/docs/SPEC.md) is built.
-- **Next:** the user plays it and tunes the feel (SPEC §13); then flavour (calls, taglines, winner lines, skulls on
-  the wall) in the user's words.
+- **Livelier and floppier** (2026-12-12, same branch, not merged): a green meadow with swaying grass, clover and
+  wildflowers; trees, bushes, clouds, warm late-afternoon light; a Mongol camp with gers, banners and a smoking
+  campfire behind the catapult; smoke behind the castle; back towers 8 m to each side; floppy corpses with elbows
+  and knees; a real recorded CC0 scream and groan built into the page (sources in DECISIONS.md).
+- **Next:** the user plays it and tunes the feel (SPEC §13), including how floppy the corpses are; then flavour
+  (calls, taglines, winner lines, skulls on the wall) in the user's words.
 
 ## Not yet done to the standards
 - Setup screen labels are still in the markup (fine by §4); the script's messages are in `MSG`.

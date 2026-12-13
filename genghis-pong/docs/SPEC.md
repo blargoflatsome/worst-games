@@ -46,11 +46,18 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   settings, sound, automatic quality drop) with the yard, cans, babies and grips replaced.
 - Played on the website at https://worst-games.netlify.app/genghis-pong/, with a Play link on the home page, and
   published as a private claude.ai Artifact the user can share (https://claude.ai/artifact/RxYqkQj26tsvkcgDFpzsmB).
+- Two short recorded sounds, a scream and a groan, are built into the page as compressed MP3 so it stays one
+  file (§10). (user, 2026-12-12)
 - Nothing is sent anywhere. The device remembers only the settings (§11) and the last setup.
 
 ## 4. The field, the wall and the towers
 - **Fixed launch spot.** The catapult always sits in the same place and the view doesn't move. (Claude's call, as
   in Baby Toss)
+- **A green meadow, not a desert.** (user, 2026-12-12) Real grass blades that sway in the wind (like Baby
+  Toss's lawn), with clover and wildflowers among them.
+- **A lively scene.** (user, 2026-12-12) Trees and bushes around the field, clouds in the sky, warm
+  late-afternoon light and stronger colours, a Mongol camp behind the catapult (gers, banners and a campfire with
+  smoke), and smoke rising from behind the castle. (Claude's call: where each goes, how many, and how they look)
 - **A castle wall** stands between the catapult and the towers: grey brick with crenellations along the top, as in
   the real game. (user, from the photos) A corpse has to go over it.
 - **Spikes on the wall.** (user, 2026-12-12) A limb that hits one can be torn off (§5). Where they sit: iron spikes
@@ -60,14 +67,19 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   **same size** and each is worth **1 point**. (user) Round, grey stone, crenellated at the top, open so a corpse
   can drop in. (user, from the photos)
 - **No limit** on how many corpses a tower holds. (user, 2026-12-12)
+- **The towers stand well apart:** the back towers about 8 m to each side of the middle. (user, 2026-12-12)
 - Sizes and distances (Claude's call, for the user to tune): the wall 16 m from the catapult and 4.5 m high, with
-  merlons and spikes on top; the near tower 21 m away, the back towers 27 m away and 4.5 m to each side; towers
+  merlons and spikes on top; the near tower 20.5 m away, the back towers 27 m away and 8 m to each side; towers
   7 m tall, 4.8 m across, with a pit 3.8 m across and 1.2 m deep at the top. The view is from behind and above
-  the catapult, high enough to see the towers' tops over the wall.
+  the catapult, high enough to see the towers' tops over the wall; on a wide screen it sits a little lower so a
+  strip of sky shows.
 
 ## 5. The corpses
 - Ragdolls with a head, body, arms and legs, like Baby Toss's babies but grown men. Cartoon look, full gore.
   (user, 2026-12-12)
+- **Floppy, not stiff.** (user, 2026-12-12) Arms bend at the elbows and legs at the knees, and every joint is loose,
+  so a corpse flops and flails as it flies and lands. A torn-off limb comes off whole, from the shoulder or hip.
+  (Claude's call: how loose each joint is, for the user to tune)
 - **Limbs come off.** (user, 2026-12-12)
   - When the body hits the wall or a tower hard enough, a limb can tear off from the impact.
   - When a limb hits a spike on the wall, it can be torn off, and that sends the body spinning or spiralling.
@@ -133,7 +145,7 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 ## 8. Controls (Claude's call)
 - **Touch or mouse:** press anywhere on the field and drag down to pull the arm down; how far sets the power (full
   power at a third of the screen height, 160 to 320 px). Drag left to aim left and right to aim right, up to about
-  18° each way; the catapult turns to show it. Let go to launch. Power sets the square of the speed, so the near
+  24° each way; the catapult turns to show it. Let go to launch. Power sets the square of the speed, so the near
   tower is at about 40% power and the back towers about 65%. The same feel as Baby Toss's pull-back (its §8): a ring where the pull started
   (dragging back to it cancels), a power bar, and a short aim line on the ground.
 - **Keyboard:** Left and Right aim, Up and Down set power, Space or Enter launches.
@@ -153,8 +165,12 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - (Claude's call: the layout, as in Baby Toss. Button and screen words are plain until the user gives theirs.)
 
 ## 10. Sound (Claude's call)
-- Creak and thunk of the catapult, thuds on grass, stone knocks on the wall and towers, wet splats for gore, a
-  short tune for points, and groans and screams for live corpses. All made by the page; no sound files.
+- Creak and thunk of the catapult, thuds on grass, stone knocks on the wall and towers, wet splats for gore and a
+  short tune for points, made by the page.
+- **A real recorded scream** when a live corpse is thrown, as it flies and when it loses a limb, and **a real
+  recorded groan** from a live corpse in the catapult. (user, 2026-12-12) Both are public-domain (CC0) recordings
+  from Freesound, so no credit is needed; sources in DECISIONS.md. Pitch varies a little each time. (Claude's
+  call)
 - Sound has its own on/off setting, on by default.
 
 ## 11. Settings
