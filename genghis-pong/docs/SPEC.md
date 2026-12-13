@@ -19,7 +19,7 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - **Name:** Genghis Pong. (user) The logo is the user's own: red angular "GENGHIS" with a yellow line through it,
   and "PONG" in orange outline letters ([photos/logo.jpg](photos/logo.jpg)).
 - **First version: the basic game only.** Calls, taglines, winner lines and other flavour come later, in the user's
-  words. (user, 2026-12-12) Until then the calls are plain: "1 PT", "0 PTS", "BUST!".
+  words. (user, 2026-12-12) Until then the calls are plain: "1 PT", "0 PTS".
 
 ### How to work
 - **Spec first.** Before building something new or different, say which parts of this spec change and get the
