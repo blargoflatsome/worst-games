@@ -33,6 +33,7 @@ Current state only. Update at the end of every session.
   moment" is.
 
 ## Genghis Pong
+- **Playable:** https://claude.ai/artifact/RxYqkQj26tsvkcgDFpzsmB (private; share from the page's Share menu).
 - **Basic game built** on branch `genghis-pong-spec`, not merged: catapult, wall with spikes, three towers,
   ragdoll corpses with gore and limbs that come off, live corpses by difficulty, scoring with both bonuses, first
   to 6 with the round finishing and tiebreaks, setup, pause and game over, sound, a home page card. Everything in

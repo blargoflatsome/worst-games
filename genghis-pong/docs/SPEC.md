@@ -45,7 +45,7 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   cannon.js 0.6.2 from cdnjs, no build step. It starts from Baby Toss's code (ragdolls, scoring, turns, screens,
   settings, sound, automatic quality drop) with the yard, cans, babies and grips replaced.
 - Played on the website at https://worst-games.netlify.app/genghis-pong/, with a Play link on the home page, and
-  published as a private claude.ai Artifact the user can share.
+  published as a private claude.ai Artifact the user can share (https://claude.ai/artifact/RxYqkQj26tsvkcgDFpzsmB).
 - Nothing is sent anywhere. The device remembers only the settings (§11) and the last setup.
 
 ## 4. The field, the wall and the towers
