@@ -1700,9 +1700,9 @@ function voice(t,dur,f0,f1,vol,formants,wob){
   g.connect(master);o.start(t);lfo.start(t);o.stop(t+dur+.05);lfo.stop(t+dur+.05);
 }
 // the dragon's roar: detuned saws swelling up and falling away, roughened by a fast growl and clipped, through an
-// open "aah" mouth, with rasping breath and a short echo; kept out of the low bass so it never sounds like wind
+// open "aah" mouth, with rasping breath, a sub-bass rumble under it and a short echo
 function roar(t){
-  const dur=1.9,f=[[118,1],[121,.8],[115.5,.8]],out=ac.createGain(),mix=ac.createGain(),clip=ac.createWaveShaper();
+  const dur=1.9,f=[[72,1],[74,.8],[70.5,.8]],out=ac.createGain(),mix=ac.createGain(),clip=ac.createWaveShaper();
   const curve=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;curve[i]=Math.tanh(3*x)}clip.curve=curve;
   out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.5,t+.22);out.gain.setValueAtTime(.5,t+dur*.6);out.gain.exponentialRampToValueAtTime(.0001,t+dur);
   // the growl: the voice's loudness flutters fast and unevenly
@@ -1711,13 +1711,16 @@ function roar(t){
   f.forEach(([f0,k])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';g.gain.value=.25*k;
     o.frequency.setValueAtTime(f0*.8,t);o.frequency.exponentialRampToValueAtTime(f0*1.35,t+.4);o.frequency.exponentialRampToValueAtTime(f0*.75,t+dur);
     o.connect(g).connect(mix);o.start(t);o.stop(t+dur+.05)});
-  const br=ac.createBufferSource(),bf=ac.createBiquadFilter(),bg=ac.createGain();br.buffer=noiseBuf;bf.type='bandpass';bf.frequency.value=1600;bf.Q.value=.7;bg.gain.value=.9;
+  const br=ac.createBufferSource(),bf=ac.createBiquadFilter(),bg=ac.createGain();br.buffer=noiseBuf;bf.type='bandpass';bf.frequency.value=800;bf.Q.value=.6;bg.gain.value=.7;
   br.connect(bf).connect(bg).connect(mix);br.start(t,Math.random()*.5);br.stop(t+dur+.05);
   mix.connect(gr).connect(clip);
-  const hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=180;lp.type='lowpass';lp.frequency.value=4200;
-  [[650,2,1],[1100,3,.8],[2500,4,.35]].forEach(([fr,q,k])=>{const bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=fr;bp.Q.value=q;g.gain.value=k;clip.connect(bp).connect(g).connect(hp)});
+  const hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=40;lp.type='lowpass';lp.frequency.value=2200;
+  [[110,.7,.9],[420,1.5,1],[750,2.5,.7],[1500,3,.2]].forEach(([fr,q,k])=>{const bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=fr;bp.Q.value=q;g.gain.value=k;clip.connect(bp).connect(g).connect(hp)});
   hp.connect(lp).connect(out).connect(master);
   const dl=ac.createDelay(),fb=ac.createGain(),wet=ac.createGain();dl.delayTime.value=.14;fb.gain.value=.3;wet.gain.value=.35;out.connect(dl).connect(fb).connect(dl);dl.connect(wet).connect(master);
+  // the rumble: a clean sub-bass that follows the pitch an octave down
+  const sub=ac.createOscillator(),sg=ac.createGain();sub.type='triangle';sub.frequency.setValueAtTime(29,t);sub.frequency.exponentialRampToValueAtTime(48,t+.4);sub.frequency.exponentialRampToValueAtTime(27,t+dur);
+  sg.gain.value=.9;sub.connect(sg).connect(gr);sg.connect(out);sub.start(t);sub.stop(t+dur+.05);
   l1.start(t);l2.start(t);l1.stop(t+dur+.05);l2.stop(t+dur+.05);
 }
 const sfx={
