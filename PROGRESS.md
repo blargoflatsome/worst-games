@@ -89,6 +89,10 @@ Current state only. Update at the end of every session. What a game does lives i
   it flies off with the corpse, which scores nothing, and the camera watches it go. Village houses are life-size
   (storeys about 3 m) (SPEC §4, §5, §7). The tavern and blacksmith keep their old size.
   Republished (1797160261-e31e).
+- **Better dragon and roar** (2026-12-13, branch `genghis-dragon-art`): the dragon is rebuilt with a smooth body and
+  neck, pale belly, horns, spines and a spade tail; its wings have shoulder, elbow and wrist joints with four fingers,
+  and a scalloped membrane that stretches as they beat and sweeps back in the dive. The roar is a growling, open-mouthed
+  roar instead of a low buzz. Checked in the in-app browser (no errors); the roar not listened to.
 - **Next:** the user plays it and tunes the feel (SPEC §13), including how floppy the corpses are and the camera and
   nobles' timing; then flavour (calls, taglines, winner lines, skulls on the wall) in the user's words.
 - Noticed, not fixed: the HUD's name pill wraps a short name at 360 px; before the first launch the hint covers
