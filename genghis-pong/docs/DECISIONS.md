@@ -114,3 +114,69 @@ decisions at the end.
   trapdoor still counts; the tavern and blacksmith stand in the front row of the village, just behind the wall near
   the towers, where overshot corpses land, one on each side; the cobblestones cover all the ground behind the wall,
   round the towers too. Claude's calls in SPEC §4 (the village) and §13.5.
+- 2026-12-12: "When we score a point can the camera show the new Severed head being added to the pole since they
+  are still hard to see when zoomed out? Also, can a mouse wheel or pinch to zoom on a phone bring them into view
+  during a turn?" (user) Answers (user): the camera shows the spikes "After all players in a round have played - it
+  shows the spikes and each players earned heads that round sliding down onto their stack. Then starts the next
+  round as normal"; the scores and +1 floats still update at once; zoom goes towards the spikes; "zoom has nothing
+  to do with aiming"; coming back to the overview resets the zoom; instead of pinch, "what if instead of pinch to
+  zoom, you zoom in by double tapping around the spikes and then zoom out by double tapping again" (asked because
+  WCAG 2.5.1 needs a one-finger way to zoom). Claude's calls in SPEC §4 (the heads, zoom), §8 and §13.6.
+- 2026-12-12: "make the severed heads more realistic (only when zoomed in if that saves resources) and the top spike
+  is not alligned with the pole. it has shifted to the right. When we watch the heads being added to the spikes could
+  it show A wheelbarrow full of heads on the ground. A person standing by the wheelbarrow while another person is on a
+  ladder. The first person takes a head and hands it to the other on the ladder who then places the head on the
+  pole?" (user) The point was off because each stake leaned a little at random while its point and heads stayed
+  upright; the stakes now stand straight. Claude's calls in SPEC §4 (head spikes, the crew) and §13.7.
+- 2026-12-12: "You cannot launch while zoomed in. Zooming in is only to get a closer view of the heads of spikes."
+  and "The wheelbarrow crew should always be visible" (user). Claude's calls in SPEC §4 (zoom, the crew) and §13.7.
+- 2026-12-12: "2.5 seconds per head is fine, but show a skip button if the players want to bypass the animation. The
+  heads are too big when compared to the heads of the people. They should be to scale." (user) Claude's calls in SPEC
+  §4: the heads are now the same scale as the crew (1.2 times life), the stack is tighter, the Skip button sits
+  bottom centre.
+- 2026-12-12: "Is there a way to improve the graphics so its not just simple shapes?" Options offered: real 3D
+  models, richer shapes built in code, or textures and lighting only. The user chose "Real 3D models"; look:
+  "Stylised low-poly" free CC0 packs; for people, castle and walls, village, and catapult and props; downloading
+  the packs to choose from: "Yes, download". Claude's calls in SPEC §3.
+- 2026-12-12: "Can you make a custom 3d severed head?" then "Match the cartoon, but also make the realistic one so
+  I can compare" (user). Both are built in code on a comparison page next to a Quaternius character, before the
+  model plan in SPEC §3 is approved. No sculpting program is available, so the shapes are made in code.
+- 2026-12-12: "the realistic is way better, lets leave everything as it is but switch the severed heads to be the
+  realistic one you made. If you can improve the nose that would be great. It lacks definition" (user). The model
+  plan in SPEC §3 is not being built (moved to §12 Later); the severed heads use the realistic custom head with a
+  better-defined nose. Claude's calls in SPEC §4 (head spikes).
+- 2026-12-12: "fix the aiming text and wheelbarrow cutoff. Lets make the wheelbarrow people look like genghis khan
+  era mongolians - if you can find 3d models for that do so otherwise do the best you can to design them yourself.
+  Lets update the city to use the 3d models but leave the people for now I want to see how that looks" (user).
+  The aiming hint now shows only while aiming from the overview; on a tall screen the heads camera stands farther
+  back and more to the left. No free CC0 Mongol models turned up (a web search, and the Kenney and Quaternius packs
+  on hand), so the crew are designed in code. The village and city buildings are built from two CC0 packs by Kenney
+  (www.kenney.nl), downloaded earlier from kenney.nl: **Fantasy Town Kit 2.0** (houses, tavern, blacksmith, church
+  hall) and **Castle Kit 2.0** (the church's bell tower), both "Creative Commons Zero, CC0" per their License.txt;
+  credit is not required. The pieces are converted to compact vertex data in the page (no new library). Claude's
+  calls in SPEC §3, §4 and §13.8.
+- 2026-12-13: "The windows cant be hit so just remove the breaking windows idea. the winds impact on things in the
+  game should be more obvious especially at the stronger winds. fix the nobles skirts" (user). The tavern's glass,
+  its breaking and its sound are gone and its front collides as a solid wall. Claude's calls in SPEC §6 and §8: the
+  wind pushes harder (35% of the corpse's weight strong, 15% light, was 20% and 10%), measured so a full-power shot
+  in a strong headwind with rain still carries about 5 m past the back towers; aiming at 24° could not reach the far
+  back tower in a strong side wind (it landed about 3 m off), so aim now goes on to 36° at the same drag rate; the
+  arrow, flags, smoke, rain, grass and trees show the wind more, and streaks of wind blow past. The nobles' robe
+  skirt had no size set, so it was drawn at a unit size; it now has the robe's size.
+- 2026-12-13: "Keep 36" (aim up to 36°), "add 3D models for the people, but keep our severed heads, and update the
+  models you use to look like mongols when you do the wheelbarrow people", "The windows on the buildings should be
+  filled in so when you look past them you don't see an empty shell" (user). Asked which pack: the user chose
+  **Quaternius RPG Characters** (over Kenney Mini Characters); asked whether bodies get our realistic head: "Spikes
+  only", so bodies keep the model's head. Source: Quaternius (quaternius.com), "RPG Characters - Nov 2020", CC0
+  (public domain), credit not required; downloaded earlier with the Kenney packs. The FBX models are re-skinned
+  offline to the ragdoll's eleven parts and stored in the page as compressed vertex data and 512 px textures (no
+  loader library). Warrior, rogue, ranger and monk are corpses and drinkers; the wizard is the nobles and, recoloured
+  with a hat or helmet and a sash, the Mongol crew (no CC0 Mongol models exist). The cleric and the weapons are not
+  used. Windows: a dark inside behind every building's walls. Claude's calls in SPEC §3, §4, §5 and §13.9.
+- 2026-12-13: "The people who vomit should be running out the door or up the trap door to get to the edge, they
+  move too slow. When a body is thrown full power could we have a griffon or a dragon or a roc swoop down and catch
+  the corpse then fly away with it?" and "Fix the scaling on the houses, the one directly behind the middle tower for
+  example is way too small" (user). Asked: the user chose a **dragon**, **no score and the turn goes on**, **a 70%
+  chance** on each full-power throw, and nobles running **about 3x** the old speed. Houses are now life-size
+  (storeys about 3 m), so only those near the towers stay below the tower tops. Claude's calls in SPEC §4, §5, §7,
+  §10 and §13.1.

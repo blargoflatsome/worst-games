@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genghis Pong severed heads</title>
+<meta name="claude:search" content="A 3D comparison of two severed heads on wooden stakes for a browser catapult game: a low-poly cartoon head and a more realistic head, next to a stylised warrior for scale. Drag to turn the view, buttons switch between the heads and make new faces. Gory game art test.">
+<style>
+:root{color-scheme:dark;--ink:#fff;--bar:#1b1310e6;--red:#e2231a;--yel:#ffd34d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#7fb2e0;color:var(--ink);font:16px/1.4 system-ui,sans-serif;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+header{position:fixed;inset:0 0 auto;padding:10px 14px;background:linear-gradient(#000a,#0000);pointer-events:none}
+h1{margin:0;font-size:clamp(20px,4vw,30px);line-height:1.1;color:var(--red);text-shadow:0 2px 0 #000,0 0 6px #000}
+p{margin:4px 0 0;font-size:14px;text-shadow:0 1px 3px #000}
+nav{position:fixed;inset:auto 0 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 10px max(10px,env(safe-area-inset-bottom));background:var(--bar)}
+button{font:600 15px system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #fff4;background:#2c211c;color:#fff;cursor:pointer}
+button[aria-pressed=true]{background:var(--red);border-color:var(--yel)}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+#tags span{position:fixed;transform:translate(-50%,0);font:700 14px system-ui,sans-serif;background:#000b;color:var(--yel);padding:3px 9px;border-radius:10px;pointer-events:none;white-space:nowrap}
+#load{position:fixed;inset:50% 0 auto;text-align:center;text-shadow:0 1px 3px #000}
+</style>
+</head>
+<body>
+<header><h1>Severed heads: cartoon or realistic?</h1><p>Drag to turn, scroll or pinch to zoom. The warrior is the Quaternius character the people would use.</p></header>
+<div id="load">Loading…</div>
+<canvas id="c" aria-label="3D view of the two severed heads on stakes beside a warrior"></canvas>
+<div id="tags"><span id="t0">Cartoon</span><span id="t1">Realistic</span></div>
+<nav aria-label="View">
+<button id="both" aria-pressed="true">Side by side</button>
+<button id="v0" aria-pressed="false">Cartoon close</button>
+<button id="v1" aria-pressed="false">Realistic close</button>
+<button id="new">New faces</button>
+</nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="warrior.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const C=(h)=>new THREE.Color(h).convertSRGBToLinear(); // page colours are sRGB
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=C(0x8fc0ea);scene.fog=new THREE.Fog(0x8fc0ea,12,40);
+const cam=new THREE.PerspectiveCamera(35,1,.02,100);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.minDistance=.25;ctl.maxDistance=8;ctl.maxPolarAngle=1.62;
+scene.add(new THREE.HemisphereLight(0xcfe6ff,0x5a6b3a,.75));
+const sun=new THREE.DirectionalLight(0xfff1dc,1.1);sun.position.set(3,6,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-2,right:2,top:3,bottom:-1,near:1,far:15});sun.shadow.bias=-.0004;scene.add(sun);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(30,48),new THREE.MeshStandardMaterial({color:C(0x5f8f3a),roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+// small seeded random and 3D value noise
+const rng=s=>()=>((s=Math.imul(s^s>>>15,1|s)+0x6d2b79f5|0,((s^s>>>14)>>>0)/4294967296));
+const hash=(x,y,z)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,2147483647);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+function noise(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),fx=x-X,fy=y-Y,fz=z-Z,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),w=fz*fz*(3-2*fz);
+  const L=(a,b,t)=>a+(b-a)*t,c=(i,j,k)=>hash(X+i,Y+j,Z+k);
+  return L(L(L(c(0,0,0),c(1,0,0),u),L(c(0,1,0),c(1,1,0),u),v),L(L(c(0,0,1),c(1,0,1),u),L(c(0,1,1),c(1,1,1),u),v),w)}
+const fbm=(x,y,z)=>noise(x,y,z)*.5+noise(x*2.1,y*2.1,z*2.1)*.3+noise(x*4.3,y*4.3,z*4.3)*.2;
+const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+// a gaussian bump in head space, mirrored left-right
+const B=(p,cx,cy,cz,sx,sy,sz,a)=>{const dx=(Math.abs(p.x)-cx)/sx,dy=(p.y-cy)/sy,dz=(p.z-cz)/sz;return a*Math.exp(-(dx*dx+dy*dy+dz*dz))};
+
+// bump texture for pores and stubble
+const bumpTex=(()=>{const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),d=x.createImageData(n,n);
+  for(let i=0;i<n*n;i++){const v=150+Math.random()*60*(Math.random()<.3?1.6:1);d.data.set([v,v,v,255],i*4)}x.putImageData(d,0,0);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(10,7);return t})();
+
+// ---------- realistic head ----------
+// the realistic severed head (SPEC §4), the same code as in genghis-pong/prototypes/heads.html: a displaced sphere
+// with vertex colours, its vertices pulled towards the nose so the face has the detail; realHead(seed,false) is a cheap
+// version of the same face for far away. Life size, facing +z; userData.bottom is the bottom of the neck. Claude's calls.
+const realHead=(()=>{
+const C=h=>new THREE.Color(h).convertSRGBToLinear(); // colours are sRGB
+// small seeded random and 3D value noise
+const rng=s=>()=>((s=Math.imul(s^s>>>15,1|s)+0x6d2b79f5|0,((s^s>>>14)>>>0)/4294967296));
+const hash=(x,y,z)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,2147483647);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+function noise(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),fx=x-X,fy=y-Y,fz=z-Z,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),w=fz*fz*(3-2*fz);
+  const L=(a,b,t)=>a+(b-a)*t,c=(i,j,k)=>hash(X+i,Y+j,Z+k);
+  return L(L(L(c(0,0,0),c(1,0,0),u),L(c(0,1,0),c(1,1,0),u),v),L(L(c(0,0,1),c(1,0,1),u),L(c(0,1,1),c(1,1,1),u),v),w)}
+const fbm=(x,y,z)=>noise(x,y,z)*.5+noise(x*2.1,y*2.1,z*2.1)*.3+noise(x*4.3,y*4.3,z*4.3)*.2;
+const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+// a gaussian bump in head space, mirrored left-right
+const B=(p,cx,cy,cz,sx,sy,sz,a)=>{const dx=(Math.abs(p.x)-cx)/sx,dy=(p.y-cy)/sy,dz=(p.z-cz)/sz;return a*Math.exp(-(dx*dx+dy*dy+dz*dz))};
+// bump texture for pores and stubble
+const bumpTex=(()=>{const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),d=x.createImageData(n,n);
+  for(let i=0;i<n*n;i++){const v=150+Math.random()*60*(Math.random()<.3?1.6:1);d.data.set([v,v,v,255],i*4)}x.putImageData(d,0,0);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(10,7);return t})();
+// pulls a direction on the unit sphere towards the nose: more vertices on the face, fewer on the back of the head
+const _h=new THREE.Color(),NOSE=new THREE.Vector3(0,-.25,1).normalize(),_w=new THREE.Vector3();
+function warp(d){const c=Math.min(1,Math.max(-1,d.dot(NOSE))),th=Math.acos(c);if(th<1e-5)return d.copy(NOSE);
+  const t2=Math.PI*Math.pow(th/Math.PI,1.7);_w.copy(d).addScaledVector(NOSE,-c).normalize();return d.copy(NOSE).multiplyScalar(Math.cos(t2)).addScaledVector(_w,Math.sin(t2))}
+// the nose: a narrow bridge, a defined tip, nostril wings with a crease round them, dark nostrils underneath and
+// a crease from the nose down past the mouth; sets sh.nos, sh.crease and sh.fold for the colours
+const sh={nos:0,crease:0,fold:0};
+function noseK(p){
+  sh.nos=sh.crease=sh.fold=0;if(p.z<.05)return 0;
+  const x=Math.abs(p.x),y=p.y;let k=0;
+  const t=sm(.016,-.026,y),w=.0056+.0036*t,u=x/w;                 // the ridge from the bridge to the tip, steep sided
+  if(u<1)k+=(.0028+.0172*t)*(1-u*u)**2*sm(.028,.012,y)*sm(-.039,-.027,y);
+  k+=B(p,.0028,-.0255,.1,.0062,.0058,.03,.0045);                  // the tip, a hint of two lobes
+  k+=B(p,0,-.0295,.097,.012,.0055,.03,.003);                       // the base of the nose, joining tip and wings
+  const ax=(x-.011)/.0064,ay=(y+.0305)/.0058,ar=Math.hypot(ax,ay); // the nostril wings
+  k+=.0052*Math.exp(-ar*ar*1.2);
+  if(ay>-.3&&ax>-.6){sh.crease=Math.exp(-(((ar-1.3)/.28)**2));k-=.0019*sh.crease} // the crease over and behind each wing
+  const nx=(x-.0056)/.0034,ny=(y+.0352)/.0022;sh.nos=Math.exp(-(nx*nx+ny*ny)*1.5);k-=.0034*sh.nos; // the nostrils
+  const sx=x-.0185,sy=y+.031,al=sx*.42-sy*.91,ac=sx*.91+sy*.42;   // the crease to the mouth: along it and across it
+  if(al>-.004&&al<.036){const win=sm(-.004,.004,al)*sm(.036,.022,al);sh.fold=win*Math.exp(-((ac/.003)**2));
+    k+=win*(-.0026*Math.exp(-((ac/.0032)**2))+.0028*Math.exp(-(((ac-.008)/.0065)**2)))}
+  return k;
+}
+return function realHead(seed,fine=true){
+  const r=rng(seed),g=new THREE.Group();
+  const hair=r()<.75,beard=r()<.45,gash=r()<.7,bruise=r()<.7,bald=!hair;
+  const hairC=C([0x2a1a10,0x3b2614,0x151110,0x5a3a1c,0x6b6259][Math.floor(r()*5)]);
+  const skin=C(0xcdb59c).lerp(C(0xa9b28e),.25+r()*.25); // pale, a little green
+  const gx=(r()-.5)*.05,gy=.05+r()*.02,lidA=.95+r()*.2; // forehead gash, how far the eyes are shut
+  const geo=fine?new THREE.SphereGeometry(1,140,100):new THREE.SphereGeometry(1,30,22),P=geo.attributes.position,n=P.count,col=new Float32Array(n*3),p=new THREE.Vector3(),d=new THREE.Vector3(),c=new THREE.Color();
+  const lip=C(0x7d5157),dark=C(0x1a0a0a),nostril=C(0x2a1012),bloodC=C(0x6e0a0a),bloodL=C(0xa3150f),purple=C(0x5d3d55),stub=C(0x6d6a63);
+  for(let i=0;i<n;i++){
+    warp(d.fromBufferAttribute(P,i));p.set(d.x*.074,d.y*.11,d.z*.095);
+    if(p.y<0){const t=Math.min(1,-p.y/.11);p.x*=1-.24*t*t;if(p.z<0)p.z*=1-.35*t}
+    if(p.z<0&&p.y>0)p.z*=1.05; // back of the skull
+    let k=noseK(p);
+    k+=B(p,.03,.032,.09,.03,.011,.03,.007);     // brow ridge
+    k+=B(p,.031,.012,.088,.017,.012,.02,-.016); // eye socket
+    k+=B(p,0,.016,.093,.008,.01,.02,-.002);     // a dip where the bridge meets the brow
+    k+=B(p,.047,-.008,.07,.018,.016,.025,.007); // cheekbone
+    k+=B(p,.048,-.045,.06,.017,.02,.03,-.006);  // hollow cheek
+    k+=B(p,0,-.045,.092,.021,.008,.02,.005);    // upper lip
+    k+=B(p,0,-.054,.09,.022,.003,.02,-.008);    // mouth, a little open
+    k+=B(p,0,-.062,.088,.017,.007,.02,.005);    // lower lip
+    k+=B(p,0,-.088,.08,.018,.014,.02,.009);     // chin
+    k+=B(p,.058,-.07,.02,.014,.02,.03,.004);    // jaw angle
+    k+=B(p,.07,.03,.04,.015,.025,.03,-.004);    // temple
+    const hairline=.045+.03*sm(.05,.0,p.z)-.02*sm(.06,.075,Math.abs(p.x))*sm(.01,.03,p.z);
+    const thr=hairline-.04*sm(-.02,-.1,p.z)-.05*sm(-.01,-.03,p.z)-(p.y<0&&p.z<-.03?-1:0),onHair=!bald&&p.y>thr,hw=bald?0:sm(thr-.003,thr+.003,p.y);
+    if(onHair&&fine)k+=.0035*fbm(p.x*200,p.y*200,p.z*200);
+    const {nos,crease,fold}=sh;
+    p.addScaledVector(d,k);P.setXYZ(i,p.x,p.y,p.z);
+    // colour
+    const nz=fbm(p.x*60+seed%97,p.y*60,p.z*60);c.copy(skin).multiplyScalar(.88+.24*nz);
+    c.lerp(purple,.55*Math.exp(-(((Math.abs(p.x)-.031)/.022)**2+((p.y-.0)/.014)**2))*(p.z>.05?1:0)); // dark rings under the eyes
+    c.lerp(C(0xb0605a),.35*B(p,0,-.026,.1,.01,.01,.03,1));  // nose tip
+    c.multiplyScalar(1-.25*crease-.1*fold);                    // shade in the creases
+    c.lerp(nostril,Math.min(1,nos*1.4));
+    c.lerp(lip,Math.min(1,1.4*Math.exp(-((p.x/.02)**2+((p.y+.054)/.009)**2))*(p.z>.07?1:0)));
+    c.lerp(dark,Math.exp(-((p.x/.018)**2+((p.y+.054)/.0025)**2))*(p.z>.07?1:0));
+    if(beard&&p.z>-.02&&Math.abs(p.y+.054)>.006)c.lerp(stub,.5*sm(-.015,-.05,p.y)*(.6+.4*fbm(p.x*300,p.y*300,p.z*300)));
+    if(hw>0)c.lerp(_h.copy(hairC).multiplyScalar(.7+.6*fbm(p.x*150,p.y*150,p.z*150)),hw);
+    else if(bald&&p.y>.06)c.multiplyScalar(1.05);
+    if(bruise)c.lerp(purple,.6*sm(.45,.75,fbm(p.x*25+3,p.y*25,p.z*25))*sm(-.005,.015,p.x)*sm(-.04,-.025,p.y)*sm(.06,.045,p.y));
+    // blood: from the forehead gash down the face, and up from the neck
+    if(gash){const gw=Math.exp(-(((p.x-gx)/.025)**2+((p.y-gy)/.004)**2))*(p.z>.03?1:0);c.lerp(bloodC,Math.min(1,gw*2));
+      const drip=(p.z>.05&&p.y<gy&&p.y>gy-.06-.07*noise(p.x*90,0,seed%997))?Math.exp(-(((p.x-gx-.012*Math.sin(p.y*90))/.006)**2)):0;c.lerp(bloodL,.8*drip)}
+    c.lerp(bloodC,.85*sm(-.075,-.11,p.y)*(.5+.5*fbm(p.x*80,p.y*20,p.z*80)));
+    col.set([c.r,c.g,c.b],i*3);
+  }
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.computeVertexNormals();
+  const mat=new THREE.MeshStandardMaterial(fine?{vertexColors:true,roughness:.62,bumpMap:bumpTex,bumpScale:.0007}:{vertexColors:true,roughness:.62});
+  const head=new THREE.Mesh(geo,mat);head.castShadow=fine;g.add(head);
+  const lidM=new THREE.MeshStandardMaterial({color:skin.clone().lerp(purple,.45).multiplyScalar(.8),roughness:.7});
+  // eyes: half closed, clouded
+  if(fine){
+    const ball=new THREE.MeshStandardMaterial({color:C(0xe6dcc4),roughness:.2}),iris=new THREE.MeshStandardMaterial({color:C(0x59605c),roughness:.4});
+    for(const s of [-1,1]){
+      const e=new THREE.Group();e.position.set(s*.031,.012,.066);g.add(e);
+      e.add(new THREE.Mesh(new THREE.SphereGeometry(.0125,20,14),ball));
+      const ir=new THREE.Mesh(new THREE.CircleGeometry(.0052,16),iris);ir.position.set(s*.001,-.0045,.0118);ir.rotation.x=.4;e.add(ir);
+      const lid=new THREE.Mesh(new THREE.SphereGeometry(.0138,22,12,0,Math.PI*2,0,Math.PI*.6),lidM);lid.rotation.x=lidA;e.add(lid);
+      const low=new THREE.Mesh(new THREE.SphereGeometry(.0134,22,8,0,Math.PI*2,Math.PI*.78,Math.PI*.22),lidM);low.rotation.x=-.2;e.add(low);
+    }
+  }
+  // ears
+  const earG=fine?new THREE.SphereGeometry(1,18,14):new THREE.SphereGeometry(1,8,6);earG.scale(.008,.03,.018);
+  const eP=earG.attributes.position;for(let i=0;i<eP.count;i++){const x=eP.getX(i),z=eP.getZ(i);if(x>0)eP.setX(i,x-.006*Math.max(0,1-Math.abs(z)/.012))}earG.computeVertexNormals();
+  const earM=new THREE.MeshStandardMaterial({color:skin.clone().multiplyScalar(.95),roughness:.6});
+  for(const s of [-1,1]){const e=new THREE.Mesh(earG,earM);e.position.set(s*.072,-.004,-.006);e.rotation.set(0,s*.3,s*.08);e.scale.x=s;e.castShadow=fine;g.add(e)}
+  // neck, cut ragged, with the spine showing
+  const nk=new THREE.CylinderGeometry(.045,.05,.07,fine?48:12,fine?6:2,true),nP=nk.attributes.position,nc=new Float32Array(nP.count*3);
+  for(let i=0;i<nP.count;i++){const y=nP.getY(i),a=Math.atan2(nP.getZ(i),nP.getX(i));if(y<-.03)nP.setY(i,y+(noise(a*4,seed%997,0)-.5)*.02);
+    c.copy(skin).multiplyScalar(.85).lerp(bloodC,Math.min(1,sm(.01,-.035,nP.getY(i))+.6*sm(.55,.7,noise(a*6,y*40,seed%997))*sm(.03,-.03,y)));nc.set([c.r,c.g,c.b],i*3)}
+  nk.setAttribute('color',new THREE.BufferAttribute(nc,3));nk.computeVertexNormals();
+  const neck=new THREE.Mesh(nk,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,side:THREE.DoubleSide}));neck.position.set(0,-.1,-.014);neck.castShadow=fine;g.add(neck);
+  const capS=new THREE.Shape(),cn=fine?40:12;for(let i=0;i<=cn;i++){const a=i/cn*Math.PI*2,rr=.05*(1+(noise(a*3,seed%997,1)-.5)*.2);i?capS.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):capS.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}
+  const cap=new THREE.Mesh(new THREE.ShapeGeometry(capS),new THREE.MeshStandardMaterial({color:C(0x7a0d0d),roughness:.3}));cap.rotation.x=Math.PI/2;cap.position.set(0,-.137,-.014);g.add(cap);
+  if(fine){
+    const bone=new THREE.Mesh(new THREE.CylinderGeometry(.012,.014,.03,12),new THREE.MeshStandardMaterial({color:C(0xe9e0c8),roughness:.5}));bone.position.set(0,-.145,-.03);g.add(bone);
+    const pipe=new THREE.Mesh(new THREE.TorusGeometry(.009,.003,8,16),new THREE.MeshStandardMaterial({color:C(0xc08a86),roughness:.4}));pipe.rotation.x=Math.PI/2;pipe.position.set(0,-.138,.016);g.add(pipe);
+  }
+  g.userData.bottom=-.14;return g;
+};
+})();
+
+// ---------- cartoon head, low poly and flat shaded like the Quaternius people ----------
+function toonHead(seed){
+  const r=rng(seed),g=new THREE.Group(),S=1.55; // the cartoon people have big heads
+  const skin=C(0xd9b48f).lerp(C(0xa7b27a),.3+r()*.2),hairC=C([0x4a2c17,0x2a1d14,0x7b4a22,0x1d1d1d][Math.floor(r()*4)]),blood=C(0x9a1010),bruise=C(0x7a5a8a);
+  const hair=r()<.75,gash=r()<.7,bru=r()<.6;
+  const geo=new THREE.IcosahedronGeometry(1,2),P=geo.attributes.position,n=P.count,col=new Float32Array(n*3),p=new THREE.Vector3(),d=new THREE.Vector3(),c=new THREE.Color();
+  for(let i=0;i<n;i++){d.fromBufferAttribute(P,i);p.set(d.x*.078,d.y*.1,d.z*.088);
+    if(p.y<0){const t=-p.y/.1;p.x*=1-.2*t;p.z+=p.z>0?.012*t:-.03*t}
+    p.x=Math.sign(p.x)*Math.min(Math.abs(p.x),.072); // flat sides
+    P.setXYZ(i,p.x,p.y,p.z)}
+  for(let i=0;i<n;i+=3){ // one colour per face
+    const cx=(P.getX(i)+P.getX(i+1)+P.getX(i+2))/3,cy=(P.getY(i)+P.getY(i+1)+P.getY(i+2))/3,cz=(P.getZ(i)+P.getZ(i+1)+P.getZ(i+2))/3;
+    c.copy(skin).multiplyScalar(.93+r()*.12);
+    if(hair&&(cy>.045-(cz<0?.05:0)||(cz<-.04&&cy>-.02)))c.copy(hairC).multiplyScalar(.9+r()*.2);
+    if(bru&&cx>.02&&cy>-.02&&cy<.04&&cz>.03)c.lerp(bruise,.6);
+    if(gash&&Math.abs(cx-.012)<.014&&cy>.04&&cy<.065&&cz>.05)c.copy(blood);
+    if(cy<-.07)c.lerp(blood,.7);
+    for(let j=0;j<3;j++)col.set([c.r,c.g,c.b],(i+j)*3)}
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.computeVertexNormals();
+  const flat=o=>new THREE.MeshStandardMaterial(Object.assign({flatShading:true,roughness:.85},o));
+  const head=new THREE.Mesh(geo,flat({vertexColors:true}));head.castShadow=true;g.add(head);
+  const add=(gm,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(gm,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;g.add(o);return o};
+  const sk=flat({color:skin}),dk=flat({color:C(0x2a1010)}),red=flat({color:C(0x8a0c0c)}),bone=flat({color:C(0xeee3c8)});
+  add(new THREE.ConeGeometry(.017,.042,4),sk,0,-.012,.09,Math.PI/2+.35,Math.PI/4); // wedge nose
+  add(new THREE.BoxGeometry(.07,.01,.016),sk,0,.03,.074,-.15);                    // brow
+  for(const s of [-1,1]){
+    add(new THREE.BoxGeometry(.022,.004,.004),dk,s*.028,.014,.081,0,0,s*.12);      // eyes shut, slits
+    add(new THREE.CylinderGeometry(.012,.016,.035,5),sk,s*.075,-.002,-.004,0,0,s*Math.PI/2).scale.set(1,.5,1.3); // ears
+  }
+  add(new THREE.BoxGeometry(.032,.012,.012),dk,0,-.05,.088);                       // open mouth
+  add(new THREE.BoxGeometry(.008,.006,.004),bone,-.007,-.046,.094);                // a tooth
+  if(gash)add(new THREE.BoxGeometry(.005,.05,.003),red,.01,.02,.09,0,0,.05);       // blood down the face
+  add(new THREE.BoxGeometry(.005,.035,.003),red,-.03,-.04,.08,.2,0,0);
+  const nk=add(new THREE.CylinderGeometry(.042,.048,.05,7),sk,0,-.098,-.012);
+  const nc=add(new THREE.CylinderGeometry(.046,.046,.008,7),red,0,-.124,-.012);
+  add(new THREE.CylinderGeometry(.011,.011,.02,6),bone,0,-.132,-.026);
+  for(let i=0;i<4;i++)add(new THREE.BoxGeometry(.008,.02+r()*.025,.004),red,Math.cos(i*1.7)*.043,-.1,-.012+Math.sin(i*1.7)*.043,0,i*1.7,0);
+  g.scale.setScalar(S);g.userData.bottom=-.128*S;return g;
+}
+
+// ---------- stakes ----------
+const wood=new THREE.MeshStandardMaterial({color:C(0x6a4426),roughness:.9});
+const stakes=[-.55,.55].map(x=>{const s=new THREE.Mesh(new THREE.CylinderGeometry(.03,.035,2.1,10),wood);s.position.set(x,1.05,0);s.castShadow=s.receiveShadow=true;scene.add(s);
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(.03,.12,10),new THREE.MeshStandardMaterial({color:C(0x8a1a12),roughness:.5}));tip.position.y=1.1;s.add(tip);return x});
+const TOP=2.1;let heads=[null,null],seed=7;
+function makeHeads(){heads.forEach(h=>h&&scene.remove(h));heads=[toonHead(seed),realHead(seed+1)];
+  heads.forEach((h,i)=>{h.position.set(stakes[i],TOP-h.userData.bottom-.06,0);scene.add(h)});seed+=2}
+makeHeads();
+
+// the warrior for scale (1.8 m tall), from Quaternius's RPG Characters (CC0)
+const glbBuf=()=>{const s=atob(window.WARRIOR_GLB||''),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
+try{new THREE.GLTFLoader().parse(glbBuf(),'',gl=>{const w=gl.scene,bb=new THREE.Box3().setFromObject(w),h=bb.max.y-bb.min.y;
+  w.scale.setScalar(1.8/h);w.position.set(0,-bb.min.y*1.8/h,-.15);w.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});scene.add(w);$('load').hidden=true},
+  ()=>{$('load').textContent='The warrior did not load; the heads are still here.'})}catch(e){$('load').textContent='The warrior did not load; the heads are still here.'}
+
+// views
+const views={both:[[0,1.75,3.2],[0,1.55,0]],v0:[[stakes[0]+.05,TOP+.25,.75],[stakes[0],TOP+.2,0]],v1:[[stakes[1]+.05,TOP+.17,.55],[stakes[1],TOP+.12,0]]};
+let goal=null;
+function view(k){const [p,l]=views[k];goal={p:new THREE.Vector3(...p),l:new THREE.Vector3(...l),t:0,p0:cam.position.clone(),l0:ctl.target.clone()};
+  ['both','v0','v1'].forEach(b=>$(b).setAttribute('aria-pressed',b===k))}
+['both','v0','v1'].forEach(k=>$(k).addEventListener('click',()=>view(k)));
+$('new').addEventListener('click',makeHeads);
+cam.position.set(...views.both[0]);ctl.target.set(...views.both[1]);
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?50:35;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+const v=new THREE.Vector3(),clock=new THREE.Clock();
+R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
+  if(goal){goal.t=calm.matches?1:Math.min(1,goal.t+dt/.8);const e=goal.t*goal.t*(3-2*goal.t);cam.position.lerpVectors(goal.p0,goal.p,e);ctl.target.lerpVectors(goal.l0,goal.l,e);if(goal.t>=1)goal=null}
+  ctl.update();R.render(scene,cam);
+  heads.forEach((h,i)=>{v.set(stakes[i],TOP+.38,0).project(cam);const t=$('t'+i);t.style.left=(v.x+1)/2*innerWidth+'px';t.style.top=(1-v.y)/2*innerHeight+'px';t.hidden=v.z>1})});
+}
+</script>
+</body>
+</html>

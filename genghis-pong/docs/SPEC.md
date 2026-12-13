@@ -51,6 +51,21 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - Two short recorded sounds, a scream and a groan, are built into the page as compressed MP3 so it stays one
   file (§10). (user, 2026-12-12)
 - Nothing is sent anywhere. The device remembers only the settings (§11) and the last setup.
+- **The people are free 3D models too, but the severed heads stay our own realistic head.** (user, 2026-12-13: "add
+  3D models for the people, but keep our severed heads") Corpses, nobles, tavern drinkers and the head crew use
+  Quaternius's **RPG Characters** (CC0); a body keeps the model's own head (user's choice), the heads on the spikes
+  and in the wheelbarrow stay as they are (§4). (Claude's calls: the models are re-shaped offline to fit the
+  ragdoll's eleven parts, which move them like bones so elbows, knees and the neck bend smoothly; their heads are
+  shrunk to a lifelike size; a torn-off limb becomes its own piece; each person's skin, cloth, trim and hair are
+  recoloured in the page so they still vary; the models' faces are blank, so they keep the cartoon eyes and mouth;
+  about 550 KB in the page; if the page can't read them, people fall back to the simple shapes)
+- **The village and city behind the wall use free 3D models.** (user,
+  2026-12-12: "Lets update the city to use the 3d models but leave the people for now I want to see how that
+  looks") (Claude's calls: Kenney's Fantasy Town Kit 2.0 and Castle Kit 2.0, both CC0, already downloaded; each
+  building is put together from the kits' wall, window, door and roof pieces; the pieces are turned into compact
+  vertex data inside the page, coloured from the kits' colour map and toned down to duller stone, plaster, timber
+  and roof colours, so no model loader library is needed and the page stays one file; sources and licences in
+  DECISIONS.md)
 
 ## 4. The field, the wall and the towers
 - **Fixed launch spot.** The catapult always sits in the same place. (Claude's call, as in Baby Toss)
@@ -65,26 +80,70 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   out has vomited and gone down; the glide back takes about 1.1 s; a late in on an earlier corpse brings nobles out but doesn't move the
   camera; with reduced motion the follow still tracks the body, without the swoop; the names under the head spikes
   hide while the camera is away)
+- **The heads go on at the end of each round.** (user, 2026-12-12) After all players in a round have played, the
+  camera shows the head spikes and each player's heads earned that round slide down onto their stack; then the next
+  round starts as normal. The scores and the +1 floats still show the moment a point is scored; only the heads wait
+  for the round's end. (user, 2026-12-12) (Claude's calls, for the user to tune: the camera visits each spike that
+  got heads, from left to right, close enough to frame that spike and its neighbours on a phone too; the new heads
+  drop one after another about 0.45 s apart and it holds about 0.9 s after the last, then glides back to the
+  overview; a round where nobody scored skips it; tiebreak rounds show it too, and the last round shows it before
+  the winner; the names show under the spikes while it plays; with reduced motion it cuts from spike to spike and
+  the heads appear instead of dropping)
+  - **A crew puts each head on.** (user, 2026-12-12) While the camera shows a spike, a wheelbarrow full of heads
+    stands on the ground by it, one person stands by the wheelbarrow and another is on a ladder against the stake.
+    The first takes a head from the wheelbarrow and hands it to the one on the ladder, who puts it on the stake;
+    again for each new head that round. **The crew and the wheelbarrow are always there** during a game. (user,
+    2026-12-12) (Claude's calls, for the user to tune: between rounds they stand by the last spike they worked at,
+    by the first spike at the start of a game, and they move to each spike the camera visits; the ladder leans on the back of
+    the stake so the heads stay in view, the wheelbarrow and the person by it stand in front and to the left; the
+    newest head goes on top and the older ones slide down; each head takes about 2.5 s (user: fine); the crew
+    and the heads are a little bigger than life, to scale with each other; **a Skip button** shows while it plays and
+    puts every head straight on (user, 2026-12-12) (Claude's call: bottom centre, back to the overview at once); with reduced motion the crew stand still and the heads appear)
+  - **The crew look like Mongols of Genghis Khan's time.** (user, 2026-12-12) Free 3D models if there are any,
+    otherwise designed here. **The models the people use are dressed as Mongols for the crew.** (user, 2026-12-13)
+    (Claude's calls: no free CC0 Mongol models were found, so the crew are the RPG Characters wizard, whose long
+    robe reads as a deel, recoloured: a deel in one of a few colours with a coloured trim, a wide sash, tanned skin
+    and a black beard; one wears a fur-trimmed hat, the other a pointed iron helmet with a leather neck flap, both
+    built in code)
+  - **On a phone the whole wheelbarrow shows** while the camera visits a spike. (user, 2026-12-12: it was cut off
+    at the left edge) (Claude's call: on a tall screen the camera stands farther back and more to the left)
+- **Zoom.** (user, 2026-12-12) To bring the head spikes into view during a turn: the **mouse wheel** on desktop, and
+  on a phone **double tap to zoom in towards the spikes, double tap again to zoom out** (user, 2026-12-12, instead
+  of pinch). Zoom has nothing to do with aiming (user): it works whenever the overview is showing, and coming back
+  to the overview from another view (following a corpse, a tower, the end-of-round heads) is always zoomed all the
+  way out. (user, 2026-12-12) **You cannot launch while zoomed in**: zoom is only for a closer look at the heads on
+  the spikes. (user, 2026-12-12) (Claude's calls: a pull doesn't start while zoomed in, and Space or Enter does
+  nothing; zoom out first; it zooms towards the row of spikes at the spot under the pointer or
+  the tap; zoomed all the way in, the camera is about 7.5 m from the stakes and sees a few spikes at a time; a
+  double tap anywhere works, and a double click with a mouse too; the + and − keys zoom as well, for keyboards; it
+  eases in and out, and cuts with reduced motion)
 - **A green meadow, not a desert.** (user, 2026-12-12) Real grass blades that sway in the wind (like Baby
   Toss's lawn), with clover and wildflowers among them.
 - **A lively scene.** (user, 2026-12-12) Trees and bushes around the field, clouds in the sky, warm
   late-afternoon light and stronger colours, a Mongol camp behind the catapult (gers, banners and a campfire with
   smoke), and smoke rising from behind the castle. (Claude's call: where each goes, how many, and how they look)
 - **A medieval village behind the wall**, with the towers still the clear targets. (user, 2026-12-12) (Claude's call:
-  houses with steep roofs, a church spire and rooftops filling the ground behind and around the towers, lower than
-  the towers and in duller colours, kept clear of the towers' pits and the back towers' doors)
+  houses with steep roofs, a church spire and rooftops filling the ground behind and around the towers, in duller
+  colours, those near the towers lower than the towers, kept clear of the towers' pits and the back towers' doors)
+  - **Its buildings are free 3D models** (user, 2026-12-12; see §3): the houses, the church, the tavern and the
+    blacksmith. Hits work as before: the same collision shapes. (Claude's
+    calls: houses **life-size** (user, 2026-12-13: they were too small), about 5 to 8 m wide and 5 m deep with
+    storeys about 3 m; one storey near the towers, one or two farther back; stone below and timber above, with windows, a door facing the catapult and a
+    steep roof; the church a stone hall with a square bell tower from the Castle Kit)
+  - **The windows are filled in**, so looking through one shows no empty shell. (user, 2026-12-13) (Claude's call:
+    every building and the bell tower has a dim, unlit dark-brown inside about 0.3 m behind its walls)
   - **More realistic, and corpses can hit the buildings.** (user, 2026-12-12) A corpse that hits a house bounces off
     its walls and roof like stone. (Claude's call: each house collides as a box with a sloped roof; the church too;
     the walls tear limbs off like the castle's stone)
   - **A tavern at the front of the village**, just behind the wall near the towers, where overshot corpses land.
-    (user, 2026-12-12) **Corpses break through its windows.** (user) **People outside the tavern cheer with raised
+    (user, 2026-12-12) **No breaking windows: the windows can't be hit, so the idea is dropped**; the tavern's front is solid and a corpse
+    bounces off it like the other buildings. (user, 2026-12-13) **People outside the tavern cheer with raised
     drinks when someone scores.** (user) **They can be hit: they fall and their tables overturn.** (user)
     (Claude's calls, for the user to tune: the tavern stands behind and to the left of the left back tower, facing
-    the catapult, two storeys, timber-framed, with a hanging sign; four glass windows on its front (two down, two
-    up), each big enough for a corpse to go through: a hard enough hit shatters the glass and the corpse goes in;
+    the catapult, two storeys, timber-framed, with a hanging sign; four windows on its front (two down, two up);
     three tables out front with mugs, five drinkers standing round them with a mug in hand; when a corpse touches
     one, they fall as a ragdoll like the nobles; when a corpse hits a table it tips over; they cheer for about 2 s;
-    windows, tables and drinkers are back at the start of each turn)
+    tables and drinkers are back at the start of each turn)
   - **A blacksmith at the front of the village** that corpses can hit. (user, 2026-12-12) (Claude's call: mirrored on
     the right, behind and to the right of the right back tower: a stone smithy with a forge under an open lean-to,
     an anvil, a glowing forge with a little smoke; all of it collides)
@@ -104,9 +163,19 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - **Head spikes.** (user, 2026-12-12) One spike per player, in a row **close in front of the wall** (user,
   2026-12-12, so they show from the overview), each with the player's name; a severed head goes on a player's spike for each point they score. They show on a phone too.
   (Claude's call: sharpened wooden stakes in one row either side of the track to the wall, in player order from left to
-  right, closer together the more players there are; heads a little bigger than life so they read on a phone; a
-  new head drops onto the spike; tiebreak points add heads too; the name is a label under each spike, the current
+  right, closer together the more players there are; heads **to scale with the people** (user, 2026-12-12; they were bigger than life); new
+  heads go on at the end of the round (below); tiebreak points add heads too; the name is a label under each spike, the current
   player's highlighted, staggered in two lines when the spikes are close)
+  - **The stake's point lines up with the stake.** (user, 2026-12-12: it had shifted to the right)
+  - **Realistic severed heads.** (user, 2026-12-12) A more detailed head can be used only up close if that saves
+    work for the device. (user) (Claude's calls: a real face rather than the corpses' cartoon one: pale, slightly
+    green dead skin, a nose, ears, a brow, a mouth a little open, half-closed clouded eyes, bluish lips, sometimes a beard, a bruise or a gash; a ragged neck with the spine showing and blood running down the
+    stake) **The heads are the realistic custom head from the comparison page** (user, 2026-12-12: "switch the
+    severed heads to be the realistic one you made"), **with a better-defined nose** (user: "It lacks definition";
+    Claude's calls: a clear bridge, a defined tip, nostril wings with dark nostrils underneath and a crease from
+    nose to mouth). (Claude's calls: up to 16 different faces a game, made as heads are needed and then reused,
+    each head turned a little differently; the detailed head shows when the camera is within about 11 m (zoomed in, or the end-of-round heads),
+    and a cheap version of the same face from farther away)
 - **A floating +1 for a bonus point.** (user, 2026-12-12) When a player gets a bonus point (all three in, or one
   in each tower), a "+1" floats up above their stack of heads. (Claude's call: one +1 per bonus point, one after
   the other; it rises and fades in about 1.5 s; it shows from the overview)
@@ -135,23 +204,27 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   - How hard a hit has to be, and how much spin a spike gives: Claude's call, for the user to tune.
 - Blood sprays when a corpse lands hard or loses a limb, and splats on stone and ground for the rest of the turn;
   corpses look wounded and bloodied. (Claude's call)
-- A different corpse every launch (Claude's call): pale or greenish skin, a ragged tunic in one of a few colours
-  (never the same twice in a row), trousers and boots, hair or a pointed helmet or bald, red wounds, sometimes a
-  gash on the head and up to two arrows stuck in the chest. A dead corpse has crosses for eyes; a live one has wide
+- A different corpse every launch (Claude's call): one of four models (the RPG Characters warrior, rogue, ranger
+  and monk, §3) with pale or greenish skin and its cloth in one of a few colours (never the same twice in a row;
+  the monk keeps its own colours), red wounds, sometimes a gash on the head and up to two arrows stuck in the
+  chest. A dead corpse has crosses for eyes; a live one has wide
   open eyes and opens its mouth when it groans or screams.
 - In the catapult the corpse lies across the bucket, face up. (Claude's call)
 - Corpses stay where they land for the rest of the turn; the field is cleared between turns. (Claude's call, as
   in Baby Toss)
 
 ### Sick nobles
-- **When a corpse scores, 1 to 3 nobles come out, stagger and vomit, then collapse and lie there for the rest of
+- **When a corpse scores, 1 to 3 nobles come out, run to the edge and vomit, then collapse and lie there for the rest of
   the turn.** Corpses can knock into them. (user, 2026-12-12)
   - **Near tower:** they climb up out of the trapdoor in the pit floor, among the corpses lying there, then up onto
     the battlements and stagger along them. (user, 2026-12-12)
   - **Back towers:** they come out of a door at the tower's foot. (user)
-- (Claude's calls, for the user to tune) They wear noble clothing: a rich robe in one of a few deep colours with a
-  gold belt and chain, a velvet cap, pale hose, no wounds, eyes open. **A little smaller than the corpses.** (user,
-  2026-12-12; Claude's call: 85%) They come out one after another, stagger a
+  - **They run, not stagger**, out of the trapdoor or door to the edge. (user, 2026-12-13) (Claude's call: about
+    3 times the old stagger, about 3.5 m/s, with a slight wobble; they come out about 0.3 s apart)
+- (Claude's calls, for the user to tune) They wear noble clothing: the RPG Characters wizard (§3), its long robe
+  in one of a few deep colours with its gold trim, hair and beard in one of a few colours, no wounds, eyes open.
+  Tavern drinkers are the corpses' four models, clean and with fair skin. **A little smaller than the corpses.** (user,
+  2026-12-12; Claude's call: 85%) They come out one after another, run a
   few steps (along the top of the battlements on the near tower, climbing over the merlons; out onto the grass at
   the back towers), stop, lean over and vomit (on the near tower, over the outside), then go limp as ragdolls like
   the corpses. On the near tower they fall back onto the top, which may tip them into the pit; a noble never
@@ -181,7 +254,11 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   corpse off its line: **strong about one tower-width, light about half that**. (user) Wind **straight on at the
   catapult resists, so the corpse goes less far**. (user) (Claude's calls: a tailwind adds distance the same way a
   headwind takes it away; the wind is a force on the flying corpse, a share of its weight, like the live-corpse
-  drift: 20% strong, 10% light; calm, light and strong are equally likely)
+  drift; calm, light and strong are equally likely)
+- **The wind's effect should be more obvious, especially at the stronger winds.** (user, 2026-12-13) (Claude's
+  calls, for the user to tune: the push is now 35% of the corpse's weight in strong wind, about 9 m off line on a
+  back-tower shot, and 15% in light wind (was 20% and 10%); a strong headwind with rain still carries a full-power
+  shot about 5 m past the back towers, and a strong side wind can be beaten with the wider aim (§8))
 - **Rain**, picked each round with the wind, **about 1 round in 4**. (user) In rain the corpses are **heavier, so
   they need about 10% more power to reach the same tower**. (user) (Claude's call: a little extra pull down on a
   flying corpse, 6% of its weight)
@@ -193,6 +270,11 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   in rain) and a screen-reader text, and screen readers are told the weather when a round starts; the smoke
   drifts with the wind too; rain falls as streaks all around the view and the light is a little dimmer; with
   reduced motion the arrow doesn't move and the rain streaks stand still)
+- **Clearer signs of the wind**, stronger the stronger it is (user, 2026-12-13). (Claude's calls: the arrow is
+  bigger, and orange and pulsing faster in strong wind; flags flap harder and faster; smoke is blown well over;
+  rain slants more; grass and trees lean with the wind and bend more in gusts; faint white streaks of wind blow
+  past the view, more of them in strong wind; with reduced motion the streaks stand still and the leaning stays
+  but the gusts stop)
 
 ### Turns
 - Each player launches **3 corpses** a turn. (user)
@@ -227,12 +309,19 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - The catapult turns on its base to aim. (Claude's call)
 - **Quick.** (user, 2026-12-12) The arm swings fast and winds back fast, and the next corpse is loaded soon after
   the last one lands. (Claude's call: how fast)
+- **A dragon takes some full-power throws.** (user, 2026-12-13) When the power bar is full, **70% of the time** a
+  dragon swoops down, catches the corpse in its claws and flies away with it. **That corpse scores nothing and the
+  turn goes on**, like a miss. (user) (Claude's calls, for the user to tune: the dragon is built from simple shapes,
+  dark red with a gold belly, about 5 m long with a 12 m wingspan; it comes from ahead of the corpse, off to one side
+  and high up, and catches it about 0.9 s after release, near the top of its flight; it roars, and screen readers
+  are told "A dragon took it"; the camera watches it fly up and away to that side for about 2.4 s, then goes back)
 
 ## 8. Controls (Claude's call)
 - **Touch or mouse:** press anywhere on the field and drag down to pull the arm down; how far sets the power (full
   power at a third of the screen height, 160 to 320 px). Drag left to aim left and right to aim right, up to about
   24° each way, reached in **about a quarter of the screen width** from where the press started (user,
-  2026-12-12; at most 320 px, Claude's call); the catapult turns to show it. Let go to launch.
+  2026-12-12; at most 320 px, Claude's call); the catapult turns to show it. Dragging on, at the same rate, turns it
+  up to 36° each way, so the far back tower can still be hit in a strong side wind (§6). (Claude's call, 2026-12-13) Let go to launch.
 - **Low power may not clear the wall.** (user, 2026-12-12) (Claude's call: the lowest power falls short of the wall,
   about a quarter of the way up clears it, the towers stay about where they are on the power bar; the corpse
   always leaves the bucket at the same point of the arm's swing, whatever the frame rate)
@@ -242,7 +331,10 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   40%, 18 at 65% and 21.4 at full. The same feel as Baby Toss's pull-back (its §8): a ring where the pull started
   (dragging back to it cancels), a power bar, and a short aim line on the ground.
 - **Keyboard:** Left and Right aim, Up and Down set power, Space or Enter launches.
-- A hint near the top explains dragging before the first launch of a game.
+- **Zoom** (§4): the mouse wheel, a double tap (or double click), or the + and − keys. (user, 2026-12-12; the
+  keys and double click are Claude's call) A quick tap or click never launches: the pull needs some power.
+- A hint near the top explains dragging before the first launch of a game, only while aiming from the overview: it
+  is hidden while the camera is anywhere else, such as the end-of-round heads. (user, 2026-12-12: fix)
 - A live corpse shows an **ALIVE** badge under the player's name while it's in the catapult, and screen readers
   are told. (Claude's call)
 
@@ -270,6 +362,7 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   from Freesound, so no credit is needed; sources in DECISIONS.md. Pitch varies a little each time. (Claude's
   call)
 - A retch when a noble vomits, made by the page. (Claude's call)
+- A roar when the dragon catches a corpse, made by the page. (Claude's call)
 - Sound has its own on/off setting, on by default.
 
 ## 11. Settings
@@ -277,14 +370,26 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - Difficulty is chosen at setup and remembered with the last setup. (Claude's call)
 
 ## 12. Later
+- 3D models for the castle, walls, catapult and props (the village and the people use them now, §3).
 - Flavour: calls, taglines, winner lines, skulls on the wall's crenellations as in the photos. (user, 2026-12-12)
 
 ## 13. Open questions
-1. **Feel** (§4, §5, §8): distances, catapult power, live-corpse drift and how easily limbs come off need the user
-   to play and tune them.
+1. **Feel** (§4, §5, §7, §8): distances, catapult power, live-corpse drift, how easily limbs come off, how fast the
+   nobles run, and the dragon's look, size and path need the user to play and tune them.
 2. **Tiebreak** (§6): the highest score wins, with tiebreak turns for a tie. Confirm.
-3. **Wind and rain** (§6): how strong the wind feels, and whether the rain's extra weight is about 10% more power.
+3. **Wind and rain** (§6, §8): how strong the wind feels now (35% strong, 15% light), whether the signs on screen
+   are clear enough, whether the rain's extra weight is about 10% more power, and whether aiming up to 36° for a
+   strong side wind is fine.
 4. **Camera and nobles** (§4, §5): how close the follow camera sits, how long it holds on the tower, how long the
    nobles take, and the near tower's nobles climbing over the merlons need the user to see them in play.
-5. **Village** (§4): where the tavern and blacksmith stand, how hard a hit breaks a window, how many drinkers and
-   tables, and whether broken windows and fallen drinkers should stay for the whole game instead of each turn.
+5. **Village** (§4): where the tavern and blacksmith stand, how many drinkers and
+   tables, and whether fallen drinkers should stay for the whole game instead of each turn.
+6. **Zoom and the end-of-round heads** (§4): how close the zoom goes, whether a double tap should only work on or
+   near the spikes, and how long each spike's visit takes need the user to try them.
+7. **The head crew** (§4): where the crew should stand between rounds, whether the Skip button belongs bottom centre,
+   and whether heads at the crew's scale (1.2 times life) are easy enough to see from the overview.
+8. **The model village and the Mongol crew** (§3, §4): whether the Kenney buildings' look and toned-down colours
+   suit the game, and the crew's colours, hat and helmet.
+9. **The people models** (§3, §5): whether the four corpse models, the wizard as nobles and as the Mongol crew,
+   the recoloured cloth and skin, and the cartoon eyes on the models' blank faces look right; the models' heads
+   are shrunk to a lifelike size; the nobles and the crew share a model.
