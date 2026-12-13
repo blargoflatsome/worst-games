@@ -1,5 +1,7 @@
 # Worst Games — Claude Code rules
 
+**AI Wiki:** Before any task, read F:\Brain\llm Wiki\Mentok\README.md and follow its routing table. Pull the wiki first (git pull) and commit + push any wiki changes you make. Where the wiki and this file disagree, this file wins.
+
 Backyard games made into browser games. Each game lives in its own folder (`baby-toss/`).
 
 **Start each session with [PROGRESS.md](PROGRESS.md) only. Then read just what the task touches:**
