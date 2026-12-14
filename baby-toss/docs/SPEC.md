@@ -200,6 +200,11 @@ is the written version.
 - **Game over:** the user's Worst Human medal (their sculpture, cut out of their photo) pops in above the winner's name,
   with "You are the #1 tosser!" under it (user, 2026-11-27), then the final scores, Play again (same players) and Change players. With reduce motion the
   medal just appears.
+- **Photos of the real game** on the website's Baby Toss card (user, 2026-12-14): under its Play button, "As seen in
+  real life" and a row of thumbnails that opens a large photo window, the same gallery as Genghis Pong's (its SPEC §9
+  has the details and Claude's calls). The photos live in `baby-toss/photos/` (WebP, a 160 px square thumbnail and a
+  large copy up to 1600 px, metadata stripped). Photos now (11): a close-up of a doll, a sidewalk throw, two back-yard
+  shots, a hall, a small room, a floor of dolls, two hotel ballroom throws, a brewery, the Splat! Mini-Tournament can.
 
 ## 10. Sound (Claude's call)
 - Thuds on grass, a low "bong" on the metal can (many uneven ringing pitches from about 180 Hz, a short knock; duller

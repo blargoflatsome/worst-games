@@ -134,3 +134,7 @@ the end.
 - 2026-11-27: The logo is now the user's own (user): decoded from their Silhouette Studio file (BabyTossCup.studio3:
   outlines with curve handles, each piece's scale and position applied), without the B, so the bin is solid like
   the earlier tracing. Used on the home screen, the tall can and the website's Baby Toss card.
+- 2026-12-14: The user sent 11 photos of the real game for the home page's "As seen in real life" gallery, the same
+  one as Genghis Pong's (see genghis-pong/docs/DECISIONS.md, 2026-12-14). Stored in `baby-toss/photos/`; the row
+  scrolls sideways, and only the open photo loads at once (the rest load as they come near), since the 11 large
+  copies are about 900 KB together.

@@ -1,6 +1,6 @@
 # worst-games.netlify.app, deployed from `main` (CODING_STANDARDS §11).
 # No build tools: the build copies only the playable pages into `dist`, so the docs and rules aren't served.
-# A new game adds one line to the copy below; a game with photos (genghis-pong/photos/) copies them too.
+# A new game adds one line to the copy below; a game with photos (<game>/photos/) copies them too.
 [build]
-  command = "rm -rf dist && mkdir -p dist/baby-toss dist/genghis-pong && cp index.html dist/ && cp baby-toss/index.html dist/baby-toss/ && cp genghis-pong/index.html dist/genghis-pong/ && mkdir -p dist/genghis-pong/photos && cp genghis-pong/photos/*.webp dist/genghis-pong/photos/"
+  command = "rm -rf dist && mkdir -p dist/baby-toss dist/genghis-pong && cp index.html dist/ && cp baby-toss/index.html dist/baby-toss/ && mkdir -p dist/baby-toss/photos && cp baby-toss/photos/*.webp dist/baby-toss/photos/ && cp genghis-pong/index.html dist/genghis-pong/ && mkdir -p dist/genghis-pong/photos && cp genghis-pong/photos/*.webp dist/genghis-pong/photos/"
   publish = "dist"

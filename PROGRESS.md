@@ -15,6 +15,8 @@ Current state only. Update at the end of every session. What a game does lives i
 - **Playable:** https://claude.ai/artifact/5kRh1GF6sBmgAuCuHN92g6 (private; share from the page's Share menu).
 - **Phase 1 is complete** (user, 2026-11-27): everything in the [SPEC](baby-toss/docs/SPEC.md) is built and on `main`.
 - **Phase 2 (later):** multiple and unlockable baby skins (SPEC §12).
+- **Photos on the home page** (2026-12-14, branch `home-gallery`, not merged): "As seen in real life" under the Play
+  button, 11 photos of the real game in `baby-toss/photos/` (SPEC §9), the same gallery as Genghis Pong's.
 - **Next:** the user plays it and tunes the grips; the open questions (SPEC §13), including how long "the same
   moment" is.
 
@@ -102,7 +104,7 @@ Current state only. Update at the end of every session. What a game does lives i
   real life" under its Play button: three thumbnails of the real game (`genghis-pong/photos/`, WebP) that open a
   large photo window (SPEC §9). Checked in headless Chromium at 1280x800, 360x740 and 320x640: no errors, opening,
   arrows, wrapping, Escape, the X and clicking outside. Not checked: swiping on a real phone, Safari's click-outside
-  fallback. Baby Toss has no photos yet. The alt text is Claude's, for the user to check.
+  fallback. The alt text (both games) is Claude's, for the user to check.
 - **Next:** the user plays it and tunes the feel (SPEC §13), including how floppy the corpses are and the camera and
   nobles' timing; then flavour (calls, taglines, winner lines, skulls on the wall) in the user's words.
 - Noticed, not fixed: the HUD's name pill wraps a short name at 360 px; before the first launch the hint covers

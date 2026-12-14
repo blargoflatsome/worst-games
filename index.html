@@ -52,9 +52,11 @@ h1{font:400 clamp(2.4rem,9vw,4.5rem)/1.05 "Alfa Slab One",Georgia,serif;margin:0
 .gallery h3{margin:20px 0 8px;font:800 1rem/1.2 Nunito,system-ui,sans-serif}
 .thumbs{list-style:none;margin:0;padding:4px;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
 .thumbs li{flex:none;scroll-snap-align:start}
-.thumb{display:block;padding:0;border:2px solid #ffffff55;border-radius:12px;overflow:hidden;background:none;cursor:pointer;touch-action:manipulation}
+.thumb{display:block;padding:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:none;cursor:pointer;touch-action:manipulation}
 .thumb img{display:block;width:80px;height:80px;object-fit:cover}
-.thumb:hover{border-color:#f5e663}
+.thumb:hover{border-color:var(--pink)}
+.gp .thumb{border-color:#ffffff55}
+.gp .thumb:hover{border-color:#f5e663}
 .gp :focus-visible{outline-color:#f5e663}
 
 /* the photos window: dark like Genghis Pong's boards, nearly the whole screen */
@@ -96,11 +98,27 @@ h1{font:400 clamp(2.4rem,9vw,4.5rem)/1.05 "Alfa Slab One",Georgia,serif;margin:0
       <p class="tag">Kid Tested, Mother Approved!</p>
       </div>
       <a class="go" href="baby-toss/">Play Baby Toss</a>
+      <section class="gallery" aria-labelledby="bt-photos">
+        <h3 id="bt-photos">As seen in real life</h3>
+        <ul class="thumbs">
+          <li><button type="button" class="thumb" data-full="baby-toss/photos/doll.webp" data-w="1079" data-h="1351"><img src="baby-toss/photos/doll-thumb.webp" width="80" height="80" loading="lazy" alt="A close-up of a baby doll with one blue eye and one blank white eye, held up outside a cafe"></button></li>
+          <li><button type="button" class="thumb" data-full="baby-toss/photos/sidewalk.webp" data-w="720" data-h="960"><img src="baby-toss/photos/sidewalk-thumb.webp" width="80" height="80" loading="lazy" alt="A man in a pink shirt throws a baby doll towards three bins on a sidewalk outside a brewery"></button></li>
+          <li><button type="button" class="thumb" data-full="baby-toss/photos/yard.webp" data-w="720" data-h="960"><img src="baby-toss/photos/yard-thumb.webp" width="80" height="80" loading="lazy" alt="Baby dolls on a back-yard lawn round a black bin, a metal trash can and a white bin, one doll hanging out of the can"></button></li>
+          <li><button type="button" class="thumb" data-full="baby-toss/photos/bin.webp" data-w="720" data-h="960"><img src="baby-toss/photos/bin-thumb.webp" width="80" height="80" loading="lazy" alt="A doll in pink pyjamas lands head first in a black bin beside the metal trash can, another doll on the grass"></button></li>
+          <li><button type="button" class="thumb" data-full="baby-toss/photos/hall.webp" data-w="1600" data-h="1067"><img src="baby-toss/photos/hall-thumb.webp" width="80" height="80" loading="lazy" alt="A woman throws a baby doll towards a metal trash can across a hall while others watch"></button></li>
+          <li><button type="button" class="thumb" data-full="baby-toss/photos/fansuite.webp" data-w="528" data-h="960"><img src="baby-toss/photos/fansuite-thumb.webp" width="80" height="80" loading="lazy" alt="A man in a red shirt throws a doll at a metal trash can in a small room, more dolls on the floor"></button></li>
+          <li><button type="button" class="thumb" data-full="baby-toss/photos/pile.webp" data-w="1600" data-h="1066"><img src="baby-toss/photos/pile-thumb.webp" width="80" height="80" loading="lazy" alt="A doll flies towards a metal trash can with dozens of dolls on the floor round it as a man watches"></button></li>
+          <li><button type="button" class="thumb" data-full="baby-toss/photos/ballroom.webp" data-w="960" data-h="720"><img src="baby-toss/photos/ballroom-thumb.webp" width="80" height="80" loading="lazy" alt="A man in a hat throws a baby doll underhand in a hotel ballroom while people watch from their seats"></button></li>
+          <li><button type="button" class="thumb" data-full="baby-toss/photos/ballroom-throw.webp" data-w="960" data-h="720"><img src="baby-toss/photos/ballroom-throw-thumb.webp" width="80" height="80" loading="lazy" alt="A man in a red jacket throws a baby doll towards a white laundry basket across a hotel ballroom"></button></li>
+          <li><button type="button" class="thumb" data-full="baby-toss/photos/brewery.webp" data-w="900" data-h="1600"><img src="baby-toss/photos/brewery-thumb.webp" width="80" height="80" loading="lazy" alt="A man in a hat throws a baby doll along a brewery wall towards a metal trash can"></button></li>
+          <li><button type="button" class="thumb" data-full="baby-toss/photos/splat.webp" data-w="528" data-h="960"><img src="baby-toss/photos/splat-thumb.webp" width="80" height="80" loading="lazy" alt="A baby doll peers over the rim of a metal trash can covered in stickers and a Splat! Mini-Tournament sign"></button></li>
+        </ul>
+      </section>
     </li>
     <li class="card gp">
       <h2><span class="red"><span>GENGHIS</span></span><span class="outline">PONG</span></h2>
       <a class="go" href="genghis-pong/">Play Genghis Pong</a>
-      <!-- photos of the real game: genghis-pong/photos/, a 160 px square thumbnail and a large copy (up to 1600 px)
+      <!-- photos of the real game: <game>/photos/, a 160 px square thumbnail and a large copy (up to 1600 px)
            of each; the large copy's size is on the button so the window can hold its space -->
       <section class="gallery" aria-labelledby="gp-photos">
         <h3 id="gp-photos">As seen in real life</h3>
@@ -179,6 +197,7 @@ document.addEventListener('click', (e) => {
     img.width = b.dataset.w;
     img.height = b.dataset.h;
     img.decoding = 'async';
+    img.loading = i === thumbs.indexOf(thumb) ? 'eager' : 'lazy'; // the rest load as they come near
     const cap = document.createElement('figcaption');
     cap.textContent = b.dataset.caption || '';
     fig.append(img, cap);
