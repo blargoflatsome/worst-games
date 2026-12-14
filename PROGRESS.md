@@ -93,11 +93,11 @@ Current state only. Update at the end of every session. What a game does lives i
   neck, pale belly, horns, spines and a spade tail; its wings have shoulder, elbow and wrist joints with four fingers,
   and a scalloped membrane that stretches as they beat and sweeps back in the dive. The roar is a growling, open-mouthed
   roar instead of a low buzz. Checked in the in-app browser (no errors); the roar not listened to.
-- **Wall cleared at about 17% power** (2026-12-13, branch `genghis-power-curve-17`, not merged): the launch curve's
+- **Wall cleared at about 17% power** (2026-12-13, merged to `main`): the launch curve's
   12.9 m/s point moved from 25% to 20%, so the near tower's window is wider in a tailwind (strong tailwind 28–36%,
   was 31–37%). A weather test of all 34 patterns found every tower winnable; back towers unchanged and the dragon
   never needed (SPEC §8, DECISIONS.md). Checked in headless Chromium at 1280x800 and 360x740: no errors, a 40%
-  throw lands in the near tower. Not republished.
+  throw lands in the near tower. Republished (1797206745-a723), with the better dragon and roar.
 - **Next:** the user plays it and tunes the feel (SPEC §13), including how floppy the corpses are and the camera and
   nobles' timing; then flavour (calls, taglines, winner lines, skulls on the wall) in the user's words.
 - Noticed, not fixed: the HUD's name pill wraps a short name at 360 px; before the first launch the hint covers
