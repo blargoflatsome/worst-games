@@ -98,6 +98,11 @@ Current state only. Update at the end of every session. What a game does lives i
   was 31–37%). A weather test of all 34 patterns found every tower winnable; back towers unchanged and the dragon
   never needed (SPEC §8, DECISIONS.md). Checked in headless Chromium at 1280x800 and 360x740: no errors, a 40%
   throw lands in the near tower. Republished (1797206745-a723), with the better dragon and roar.
+- **Photos on the home page** (2026-12-14, branch `home-gallery`, not merged): Genghis Pong's card has "As seen in
+  real life" under its Play button: three thumbnails of the real game (`genghis-pong/photos/`, WebP) that open a
+  large photo window (SPEC §9). Checked in headless Chromium at 1280x800, 360x740 and 320x640: no errors, opening,
+  arrows, wrapping, Escape, the X and clicking outside. Not checked: swiping on a real phone, Safari's click-outside
+  fallback. Baby Toss has no photos yet. The alt text is Claude's, for the user to check.
 - **Next:** the user plays it and tunes the feel (SPEC §13), including how floppy the corpses are and the camera and
   nobles' timing; then flavour (calls, taglines, winner lines, skulls on the wall) in the user's words.
 - Noticed, not fixed: the HUD's name pill wraps a short name at 360 px; before the first launch the hint covers

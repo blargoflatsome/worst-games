@@ -189,3 +189,10 @@ decisions at the end.
   strong tailwind and rain 33–39% → 32–38%; strong headwind and rain 50–66% → 50–68%; wall first cleared about
   21–24% → about 17%. The back towers (above 40%) are unchanged, and the dragon (full power only) is still never
   needed: the hardest case, a strong headwind with rain on a back tower, needs 81–95%.
+- 2026-12-14: "I wish to add image galleries to the Worst Games ... a small thumbnail carousel under each card with
+  images of the real life version of that game. When you click the thumbnails it loads a large carousel in a Dialog
+  that can be closed by an X in the top right corner" (user). The user chose the gallery **after the Play button**
+  with the heading **"As seen in real life"**, and said where the photos live is a rule for this project only, not
+  for the shared coding standards. Photos are stored in the game's own `photos/` folder as WebP (AVIF is smaller
+  but slower to encode and less reliable on older iPhones). The cards became a subgrid so the two Play buttons still
+  line up when only one card has photos (SPEC §9).
