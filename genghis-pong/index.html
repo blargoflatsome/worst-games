@@ -1347,9 +1347,9 @@ const coreSpeed=c=>Math.max(...CORE.map(i=>c.bodies[i].velocity.length()));
 /* ---------- aiming and launching ---------- */
 const aim={yaw:0,power:0,active:false};
 // A flatter, faster throw (SPEC §8): about 34°. Power sets the speed (m/s) along a curve through these points: the
-// lowest power falls short of the wall, about a quarter clears it, the near tower is at about 0.40 and the back
+// lowest power falls short of the wall, about 17% clears it, the near tower is at about 0.40 and the back
 // towers about 0.65 (SPEC §8).
-const LAUNCH={curve:[[0,9],[.25,12.9],[.4,15.6],[.65,18],[1,21.4]],pitch:.6,scatter:.008,aimMax:.63,aimRate:.42,spin:[2,4.5]};
+const LAUNCH={curve:[[0,9],[.2,12.9],[.4,15.6],[.65,18],[1,21.4]],pitch:.6,scatter:.008,aimMax:.63,aimRate:.42,spin:[2,4.5]};
 const launchSpeed=()=>{const C=LAUNCH.curve,p=aim.power;let k=1;while(k<C.length-1&&p>C[k][0])k++;const [a,va]=C[k-1],[b,vb]=C[k];return va+(vb-va)*Math.min(1,Math.max(0,(p-a)/(b-a)))};
 const forward=yaw=>new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
 // the corpse in the bucket: lying across it, face up, head to one side and legs dangling over the other

@@ -322,13 +322,15 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
   24° each way, reached in **about a quarter of the screen width** from where the press started (user,
   2026-12-12; at most 320 px, Claude's call); the catapult turns to show it. Dragging on, at the same rate, turns it
   up to 36° each way, so the far back tower can still be hit in a strong side wind (§6). (Claude's call, 2026-12-13) Let go to launch.
-- **Low power may not clear the wall.** (user, 2026-12-12) (Claude's call: the lowest power falls short of the wall,
-  about a quarter of the way up clears it, the towers stay about where they are on the power bar; the corpse
+- **Low power may not clear the wall.** (user, 2026-12-12) The lowest power falls short of the wall and **about 17%
+  clears it** (user, 2026-12-13; was about a quarter, lowered so the near tower's window is wider in a tailwind).
+  (Claude's call: the towers stay about where they are on the power bar; the corpse
   always leaves the bucket at the same point of the arm's swing, whatever the frame rate)
 - **A flatter, faster throw** (user, 2026-12-12): the corpse leaves at about 34° and gets there sooner. The near
   tower is at about 40% power and the back towers about 65%. (user) Power sets the speed along a curve (Claude's
-  call, for the user to tune): 9 m/s at no power (falls short of the wall), 12.9 at 25% (just clears it), 15.6 at
-  40%, 18 at 65% and 21.4 at full. The same feel as Baby Toss's pull-back (its §8): a ring where the pull started
+  call, for the user to tune): 9 m/s at no power (falls short of the wall), 12.9 at 20%, 15.6 at
+  40%, 18 at 65% and 21.4 at full; the wall is cleared from about 17%. A flatter curve below the near tower widens
+  its window: in a strong tailwind it is about 28–36% power (was 31–37%). The same feel as Baby Toss's pull-back (its §8): a ring where the pull started
   (dragging back to it cancels), a power bar, and a short aim line on the ground.
 - **Keyboard:** Left and Right aim, Up and Down set power, Space or Enter launches.
 - **Zoom** (§4): the mouse wheel, a double tap (or double click), or the + and − keys. (user, 2026-12-12; the
