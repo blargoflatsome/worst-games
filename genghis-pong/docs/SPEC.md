@@ -352,6 +352,17 @@ place of the red cups. (user) Photos of the real game are in [photos/](photos/).
 - **Game over:** "<name> wins", the final scores, Play again (same players) and Change players.
 - Pause and Game over are native modal windows: Escape closes Pause and keeps playing. (Claude's call)
 - The website's home page has a Genghis Pong card in the logo's colours with a Play button. (Claude's call)
+- **Photos of the real game** (user, 2026-12-14): under the card's Play button, a heading "As seen in real life" and
+  a row of thumbnails of the real table. A thumbnail opens a large photo window at that photo with an X top right;
+  it moves between the photos. (Claude's call: thumbnails 80 px, a row that scrolls sideways if there are more; the
+  window is a native modal dialog nearly the whole screen, closed by the X, Escape, the back gesture or a click
+  outside; Previous and Next buttons, the arrow keys and swiping move a photo, wrapping round at the ends; a "2 / 3"
+  count; a caption only when the user gives one; descriptive alt text on every photo. Both cards share their rows so
+  the Play buttons still line up.)
+- **Where the photos live** (user, 2026-12-14): `genghis-pong/photos/`, published to the website (the docs' photos
+  are not). (Claude's call: each photo is a WebP, a 160 px square thumbnail `<name>-thumb.webp` and a large copy
+  `<name>.webp` up to 1600 px on its long side at quality 80, with all metadata (GPS included) stripped; the
+  originals are not kept in the repo.) Photos now: the table, the logo, the board set up on a round table.
 - (Claude's call: the layout, as in Baby Toss. Button and screen words are plain until the user gives theirs.)
 
 ## 10. Sound (Claude's call)
