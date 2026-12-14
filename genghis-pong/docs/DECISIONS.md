@@ -180,3 +180,12 @@ decisions at the end.
   chance** on each full-power throw, and nobles running **about 3x** the old speed. Houses are now life-size
   (storeys about 3 m), so only those near the towers stay below the tower tops. Claude's calls in SPEC §4, §5, §7,
   §10 and §13.1.
+- 2026-12-13: A weather test (all 34 patterns: calm, and light or strong wind from 8 directions, each with and
+  without rain) found every tower winnable, but the near tower's window in a strong tailwind was only about 7 points
+  of power, because the curve was pinned between "a quarter clears the wall" and "the near tower at about 40%". The
+  user chose to have the wall cleared at **about 17%** instead (SPEC §8): the curve point at 25% (12.9 m/s) moves to
+  20%. Measured in headless Chromium with the game's physics (best aim, at least 3 of 5 throws in), near tower
+  window before → after: calm 37–46% → 34–45%; light tailwind 34–41% → 31–40%; strong tailwind 31–37% → 28–36%;
+  strong tailwind and rain 33–39% → 32–38%; strong headwind and rain 50–66% → 50–68%; wall first cleared about
+  21–24% → about 17%. The back towers (above 40%) are unchanged, and the dragon (full power only) is still never
+  needed: the hardest case, a strong headwind with rain on a back tower, needs 81–95%.
